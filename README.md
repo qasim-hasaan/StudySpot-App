@@ -1,6 +1,6 @@
 # StudySpot
 
-Find a free study seat on campus. Plain HTML, CSS and JavaScript with Supabase for accounts and data, ready for GitHub and Vercel. Vite builds the site into `dist/`.
+Find a free study seat on campus. Vite builds the site into `dist/`.
 
 **Live site:** https://studyspot-app-seven.vercel.app
 
