@@ -5,6 +5,7 @@
 -- 1. More detail on each study space ------------------------------------------------
 alter table public.study_spaces
   add column if not exists description   text,
+  add column if not exists directions    text,
   add column if not exists image_url     text,
   add column if not exists open_time     time    not null default '07:00',
   add column if not exists close_time    time    not null default '23:00',

@@ -92,12 +92,13 @@ async function update(id, values, okText) {
 
 // ---------- Add / edit dialog ----------
 
-const blank = { id: "new", name: "", location: "", type: "quiet", total_seats: 20, open_seats: 20, has_wifi: true, has_outlets: true, has_whiteboard: false, is_accessible: false, description: "", image_url: "", open_time: "07:00", close_time: "23:00", is_active: true, last_updated: new Date().toISOString() };
+const blank = { id: "new", name: "", location: "", type: "quiet", total_seats: 20, open_seats: 20, has_wifi: true, has_outlets: true, has_whiteboard: false, is_accessible: false, description: "", directions: "", image_url: "", open_time: "07:00", close_time: "23:00", is_active: true, last_updated: new Date().toISOString() };
 const check = (name, label, on) => `<label class="toggle"><input type="checkbox" name="${name}"${on ? " checked" : ""}><span>${label}</span></label>`;
 
 function editorHtml(s, adding) {
   const extra = setupDone ? `
       <label class="wide">Description<textarea name="description" rows="3" maxlength="400">${esc(s.description || "")}</textarea></label>
+      <label class="wide">Directions<textarea name="directions" rows="2" maxlength="300" placeholder="Take the lift to Level 2 and turn left past the issue desk.">${esc(s.directions || "")}</textarea></label>
       <label>Opens<input type="time" name="open_time" value="${s.open_time}" required></label>
       <label>Closes<input type="time" name="close_time" value="${s.close_time}" required></label>
       <label class="wide">Photo link<input type="url" name="image_url" value="${esc(s.image_url || "")}" placeholder="https://images.unsplash.com/..."></label>
@@ -136,7 +137,7 @@ function read(f, base) {
     const img = f.image_url.value.trim();
     if (img && !/^https:\/\//.test(img)) return { error: "The photo link must start with https://" };
     if (!f.open_time.value || !f.close_time.value || f.close_time.value <= f.open_time.value) return { error: "Closing time must be after opening time." };
-    Object.assign(values, { description: f.description.value.trim() || null, image_url: img || null, open_time: f.open_time.value, close_time: f.close_time.value, has_whiteboard: f.whiteboard.checked, is_accessible: f.accessible.checked });
+    Object.assign(values, { description: f.description.value.trim() || null, directions: f.directions.value.trim() || null, image_url: img || null, open_time: f.open_time.value, close_time: f.close_time.value, has_whiteboard: f.whiteboard.checked, is_accessible: f.accessible.checked });
   }
   return { values: { ...base, ...values } };
 }
