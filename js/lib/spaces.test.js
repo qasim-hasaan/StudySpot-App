@@ -1,0 +1,46 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { filterSpaces, sortSpaces, bestBet, mapTiles } from "./spaces.js";
+
+const S = [
+  { id: "a", name: "Arts Quiet Corner", type: "quiet", location: "Arts Building", open_seats: 2, total_seats: 20, has_wifi: true, has_outlets: true },
+  { id: "b", name: "Business Atrium", type: "group", location: "Business Building", open_seats: 31, total_seats: 50, has_wifi: true, has_outlets: false },
+  { id: "c", name: "Co-work Space", type: "group", location: "Block B", open_seats: 0, total_seats: 44, has_wifi: false, has_outlets: true },
+  { id: "d", name: "Silent Hall", type: "quiet", location: "Main Library", open_seats: 24, total_seats: 30, has_wifi: true, has_outlets: true },
+];
+const ids = (l) => l.map((s) => s.id).join("");
+
+test("search matches name, type or location, case-insensitive", () => {
+  assert.equal(ids(filterSpaces(S, { term: "  block b " })), "c");
+  assert.equal(ids(filterSpaces(S, { term: "QUIET" })), "ad");
+  assert.equal(ids(filterSpaces(S, { term: "" })), "abcd");
+});
+
+test("filters combine", () => {
+  assert.equal(ids(filterSpaces(S, { type: "group", open: true })), "b");
+  assert.equal(ids(filterSpaces(S, { wifi: true, outlets: true })), "ad");
+  assert.equal(ids(filterSpaces(S, { type: "quiet", term: "zzz" })), "");
+});
+
+test("sorts", () => {
+  assert.equal(ids(sortSpaces(S, "open")), "bdac");
+  assert.equal(ids(sortSpaces(S, "free")), "dbac");
+  assert.equal(ids(sortSpaces(S, "name")), "abcd");
+  assert.equal(ids(S), "abcd", "does not mutate input");
+});
+
+test("best bet skips full spaces and handles all-full", () => {
+  assert.equal(bestBet(S).id, "d");
+  assert.equal(bestBet(S.map((s) => ({ ...s, open_seats: 0 }))), null);
+  assert.equal(bestBet([]), null);
+});
+
+test("map tiles keep every space and fill 3-column rows", () => {
+  for (let n = 1; n <= 12; n++) {
+    const sp = Array.from({ length: n }, (_, i) => ({ id: i, total_seats: ((i * 37) % 61) + 5 }));
+    const t = mapTiles(sp);
+    assert.equal(new Set(t.map(([s]) => s?.id)).size, n);
+    let col = 0;
+    for (const [, wide] of t) { const span = wide ? 2 : 1; assert.ok(col + span <= 3, `gap at n=${n}`); col = (col + span) % 3; }
+  }
+});

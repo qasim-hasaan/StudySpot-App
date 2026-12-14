@@ -1,4 +1,5 @@
 import { sb, configured } from "./supabase.js";
+import { toast } from "./utils.js";
 
 export async function getSavedIds() {
   if (!configured) return new Set();
@@ -24,11 +25,13 @@ export function bindSave(container, me, saved, onToggle) {
     b.disabled = true;
     const ok = await setSaved(id, on);
     b.disabled = false;
-    if (!ok) return;
+    if (!ok) { toast("Could not update Saved. Check your connection and try again."); return; }
     on ? saved.add(id) : saved.delete(id);
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", String(on));
     b.textContent = on ? "Saved" : "Save";
+    b.classList.toggle("just", on);
+    toast(on ? "Saved. It is on your Saved page now." : "Removed from Saved.");
     onToggle?.(id, on);
   });
 }

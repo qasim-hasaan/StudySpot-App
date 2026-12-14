@@ -36,7 +36,7 @@
 
 /* Campus map */
 .map{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:1.2rem;box-shadow:6px 6px 0 var(--ink)}
-.map-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1rem}
+.map-head{display:flex;justify-content:space-between;align-items:start;gap:1rem;margin-bottom:1rem}
 .map-head h2{font-size:1.25rem;font-stretch:100%;letter-spacing:-.01em}
 .map-total{font-size:.95rem;color:var(--muted)}
 .map-total strong{font:800 1.5rem var(--display);color:var(--ink)}
@@ -172,4 +172,72 @@ main:has(>.auth-wrap){background-image:linear-gradient(var(--grid) 1px,transpare
   .room.wide{grid-column:auto}
   .map{box-shadow:4px 4px 0 var(--ink)}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Utilities */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.linkish{font:inherit;font-weight:700;color:var(--blue);background:none;border:0;padding:0;margin-left:.4rem;text-decoration:underline;cursor:pointer}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+
+/* Live label and best bet on the map */
+.live{display:inline-flex;align-items:center;gap:.45rem;margin-top:.25rem;font-size:.85rem;color:var(--muted)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--free)}
+.best{margin-top:1rem;padding:.7rem .9rem;border-radius:8px;background:var(--paper);font-size:.95rem}
+.best a{font-weight:700}
+.best:empty{display:none}
+
+/* Filter and sort toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem;margin-bottom:1.6rem;padding:.75rem;background:var(--card);border:2px solid var(--line);border-radius:14px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg label{position:relative}
+.seg input,.toggle input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:.4rem .95rem;font-weight:700;cursor:pointer;transition:background .15s,color .15s}
+.seg label+label span{border-left:2px solid var(--ink)}
+.seg input:checked+span{background:var(--ink);color:#fff}
+.toggles{display:flex;flex-wrap:wrap;gap:.45rem}
+.toggle span{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border:2px solid var(--line);border-radius:99px;font-weight:700;font-size:.92rem;cursor:pointer;transition:background .15s,border-color .15s}
+.toggle span:hover{border-color:var(--ink)}
+.toggle input:checked+span{background:var(--yellow);border-color:var(--ink)}
+.toggle input:checked+span::before{content:"✓"}
+.seg input:focus-visible+span,.toggle input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.sort{margin-left:auto;display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:.92rem}
+.sort select{font:inherit;font-weight:400;padding:.4rem .6rem;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+
+/* Loading placeholders */
+.skeleton{min-height:280px;gap:.9rem}
+.skeleton i{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,var(--paper) 25%,#E4EAF4 50%,var(--paper) 75%);background-size:200% 100%}
+.skeleton i:nth-child(1){width:60%;height:20px}
+.skeleton i:nth-child(2){height:70px}
+.skeleton i:nth-child(3){width:40%;height:28px}
+.skeleton i:nth-child(4){width:75%}
+
+/* Status message */
+.toast{position:fixed;left:50%;bottom:1.2rem;z-index:50;max-width:calc(100% - 2rem);padding:.75rem 1.1rem;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;box-shadow:4px 4px 0 var(--yellow);transform:translate(-50%,150%);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media (max-width:900px){.sort{margin-left:0}}
+
+/* Motion: one entrance for the hero, then motion only when something changes */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-group(*){animation-duration:.35s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  .site-header{view-transition-name:site-header}
+  .hero h1,.hero-lede,.hero .search,.quick,.map{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+  .hero-lede{animation-delay:.08s}.hero .search{animation-delay:.16s}.quick{animation-delay:.22s}.map{animation-delay:.12s}
+  .rooms.intro .room{animation:pop .5s cubic-bezier(.2,.8,.3,1.3) both;animation-delay:calc(.45s + var(--i) * 70ms)}
+  .live i{animation:pulse 2s ease-out infinite}
+  .skeleton i{animation:shimmer 1.3s linear infinite}
+  .bump{animation:bump 1.4s ease-out}
+  .save-btn.just{animation:press .35s cubic-bezier(.2,.8,.3,1.4)}
+}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,138,91,.55)}80%,100%{box-shadow:0 0 0 8px rgba(31,138,91,0)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes bump{0%{background-color:var(--yellow);box-shadow:0 0 0 0 rgba(255,210,63,.9)}100%{box-shadow:0 0 0 16px rgba(255,210,63,0)}}
+@keyframes press{50%{transform:scale(1.12)}}
+
+/* Line up title, seat plan, count, extras and footer across cards in the same row */
+@supports (grid-template-rows:subgrid){
+  .grid>.card:not(.skeleton){grid-row:span 5;grid-template-rows:subgrid;row-gap:1rem}
+}

@@ -2,76 +2,105 @@ import { sb, configured } from "../lib/supabase.js";
 import { mountHeader } from "../components/header.js";
 import { spaceCard, status } from "../components/spaceCard.js";
 import { getSavedIds, bindSave } from "../lib/saved.js";
+import { filterSpaces, sortSpaces, bestBet, mapTiles } from "../lib/spaces.js";
 import { esc } from "../lib/utils.js";
 
 const me = await mountHeader("home");
 document.getElementById("join").hidden = !!me;
 const saved = me ? await getSavedIds() : new Set();
 
-const list = document.getElementById("spaces-list");
-const input = document.getElementById("q");
-const form = document.getElementById("search-form");
-const count = document.getElementById("result-count");
-let term = "";
-let timer;
+const $ = (id) => document.getElementById(id);
+const list = $("spaces-list"), input = $("q"), filters = $("filters"), count = $("result-count"), clear = $("clear");
+const state = { term: "", type: "all", open: false, wifi: false, outlets: false, sort: "open" };
+let all = [];
+let seen = new Map(); // id -> open seats at the last fetch, to highlight what changed
+let fetchedAt = 0;
+let intro = true;
 
-// Floor-plan order for a 3-column map: the biggest rooms get 2-wide tiles, each paired
-// with a 1-wide tile (sides alternating), so every row fills with no gaps.
-function mapTiles(spaces) {
-  const n = spaces.length;
-  let w = (3 - (n % 3)) % 3;
-  if (w === 0 && n >= 6) w = 3;
-  if (n < 3) w = 0;
-  const bySize = [...spaces].sort((a, b) => b.total_seats - a.total_seats);
-  const wide = new Set(bySize.slice(0, w));
-  const big = spaces.filter((s) => wide.has(s));
-  const small = spaces.filter((s) => !wide.has(s));
-  const out = [];
-  big.forEach((s, i) => { const pair = [[s, true], [small.shift(), false]]; out.push(...(i % 2 ? pair.reverse() : pair)); });
-  return out.concat(small.map((s) => [s, false]));
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+// Cards slide to their new places when the user filters or sorts.
+const animate = (fn) => (document.startViewTransition && !calm.matches ? document.startViewTransition(fn) : fn());
+
+function renderMap(changed) {
+  $("stat-open").textContent = all.reduce((n, s) => n + s.open_seats, 0);
+  $("rooms").innerHTML = mapTiles(all).map(([s, wide], i) => {
+    const st = status(s);
+    return `<a class="room ${st.key}${wide ? " wide" : ""}${changed.has(s.id) ? " bump" : ""}" style="--i:${i}" href="#space-${s.id}" aria-label="${esc(s.name)}: ${s.open_seats} of ${s.total_seats} seats open, ${st.label}"><b>${s.open_seats}</b><span>${esc(s.name)}</span></a>`;
+  }).join("");
+  const best = bestBet(all);
+  $("best").innerHTML = best
+    ? `Best bet right now: <a href="#space-${best.id}">${esc(best.name)}</a>, with ${best.open_seats} of ${best.total_seats} seats free.`
+    : "Every space is full right now. Seat counts update as people leave.";
+  if (intro) { $("rooms").classList.add("intro"); setTimeout(() => $("rooms").classList.remove("intro"), 1600); intro = false; }
 }
 
-async function load() {
+function renderList(changed = new Set()) {
+  const shown = sortSpaces(filterSpaces(all, state), state.sort);
+  const filtered = shown.length !== all.length || state.term || state.type !== "all" || state.open || state.wifi || state.outlets;
+  count.textContent = filtered ? `Showing ${shown.length} of ${all.length} spaces` : `${all.length} spaces`;
+  clear.hidden = !filtered;
+  list.innerHTML = shown.length
+    ? shown.map((s) => spaceCard(s, saved.has(s.id))).join("")
+    : '<div class="empty"><h3>No study spaces match</h3><p class="muted">Try another keyword or turn off a filter.</p><p style="margin:1rem auto 0"><button class="btn btn-primary" type="button" data-clear>Clear filters</button></p></div>';
+  changed.forEach((id) => list.querySelector(`[data-card="${id}"] .seats`)?.classList.add("bump"));
+}
+
+async function refresh() {
   if (!configured) {
     list.innerHTML = '<div class="empty"><h3>Connect Supabase to see study spaces</h3><p class="muted">Add your project URL and key in js/config.js, then reload.</p></div>';
     return;
   }
-  let q = sb.from("study_spaces").select("*").order("name");
-  const t = term.trim().replace(/[%,()*\\]/g, " ").trim();
-  if (t) q = q.or(`name.ilike.%${t}%,type.ilike.%${t}%,location.ilike.%${t}%`);
-  const { data, error } = await q;
+  const { data, error } = await sb.from("study_spaces").select("*").order("name");
   if (error) {
-    list.innerHTML = '<div class="empty"><h3>Could not load study spaces</h3><p class="muted">Check your connection and try again.</p></div>';
+    // Keep showing the last good counts if a background refresh fails.
+    if (!all.length) list.innerHTML = '<div class="empty"><h3>Could not load study spaces</h3><p class="muted">Check your connection, then reload the page.</p></div>';
     return;
   }
-  count.textContent = t ? `${data.length} found` : `${data.length} spaces`;
-  if (!t) {
-    // The campus map shows every space, so it only refreshes from an unfiltered load.
-    document.getElementById("stat-open").textContent = data.reduce((n, s) => n + s.open_seats, 0);
-    document.getElementById("rooms").innerHTML = mapTiles(data).map(([s, wide]) => {
-      const st = status(s);
-      return `<a class="room ${st.key}${wide ? " wide" : ""}" href="#space-${s.id}" aria-label="${esc(s.name)}: ${s.open_seats} of ${s.total_seats} seats open, ${st.label}"><b>${s.open_seats}</b><span>${esc(s.name)}</span></a>`;
-    }).join("");
-  }
-  list.innerHTML = data.length
-    ? data.map((s) => spaceCard(s, saved.has(s.id))).join("")
-    : '<div class="empty"><h3>No study spaces found</h3><p class="muted">Try a different keyword, or clear the search to see every space.</p></div>';
+  fetchedAt = Date.now();
+  tick();
+  if (JSON.stringify(data) === JSON.stringify(all)) return;
+  const changed = new Set(data.filter((s) => seen.has(s.id) && seen.get(s.id) !== s.open_seats).map((s) => s.id));
+  all = data;
+  seen = new Map(data.map((s) => [s.id, s.open_seats]));
+  renderMap(changed);
+  renderList(changed);
+}
+
+function tick() {
+  if (!fetchedAt) return;
+  const secs = Math.round((Date.now() - fetchedAt) / 1000);
+  $("live-text").textContent = secs < 10 ? "Live, updated just now" : secs < 60 ? `Live, updated ${secs}s ago` : `Updated ${Math.floor(secs / 60)} min ago`;
+}
+
+function resetFilters() {
+  filters.reset();
+  input.value = "";
+  Object.assign(state, { term: "", type: "all", open: false, wifi: false, outlets: false, sort: "open" });
+  animate(() => renderList());
 }
 
 bindSave(list, me, saved);
-form.addEventListener("submit", (e) => { e.preventDefault(); term = input.value; load(); });
-document.getElementById("quick").addEventListener("click", (e) => {
+list.addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) resetFilters(); });
+clear.addEventListener("click", resetFilters);
+filters.addEventListener("change", () => {
+  const f = new FormData(filters);
+  Object.assign(state, { type: f.get("type"), sort: f.get("sort"), open: f.has("open"), wifi: f.has("wifi"), outlets: f.has("outlets") });
+  animate(() => renderList());
+});
+input.addEventListener("input", () => { state.term = input.value; renderList(); });
+$("search-form").addEventListener("submit", (e) => { e.preventDefault(); state.term = input.value; renderList(); $("spaces").scrollIntoView(); });
+$("quick").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
-  input.value = term = b.textContent;
-  load();
-  document.getElementById("spaces").scrollIntoView();
+  input.value = state.term = b.textContent;
+  animate(() => renderList());
+  $("spaces").scrollIntoView();
 });
-input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { term = input.value; load(); }, 250); });
 
-load();
+refresh();
+setInterval(tick, 5000);
 if (configured) {
   // Students see admin updates within seconds: realtime push plus a polling fallback.
-  sb.channel("spaces-live").on("postgres_changes", { event: "*", schema: "public", table: "study_spaces" }, load).subscribe();
-  setInterval(load, 15000);
+  sb.channel("spaces-live").on("postgres_changes", { event: "*", schema: "public", table: "study_spaces" }, refresh).subscribe();
+  setInterval(refresh, 15000);
 }

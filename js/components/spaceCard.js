@@ -18,7 +18,7 @@ export function seatPlan(open, total) {
 export function spaceCard(s, saved = false) {
   const amenities = [s.has_wifi && "Wi-Fi", s.has_outlets && "Power outlets"].filter(Boolean);
   const st = status(s);
-  return `<article class="card" id="space-${s.id}" data-card="${s.id}">
+  return `<article class="card" id="space-${s.id}" data-card="${s.id}" style="view-transition-name:s-${s.id}">
     <header><div><h3>${esc(s.name)}</h3><p class="muted">${esc(s.location)}</p></div><span class="badge ${s.type === "quiet" ? "" : "group"}">${s.type === "quiet" ? "Quiet" : "Group"}</span></header>
     ${seatPlan(s.open_seats, s.total_seats)}
     <div class="seats"><strong>${s.open_seats}</strong><span>of ${s.total_seats} seats open</span><span class="status ${st.key}">${st.label}</span></div>

@@ -16,3 +16,17 @@ export function showMsg(el, text, kind = "error") {
   el.className = `alert alert-${kind}`;
   el.hidden = !text;
 }
+
+// One shared status message at the bottom of the screen; screen readers hear it via role=status.
+export function toast(text) {
+  let el = document.getElementById("toast");
+  if (!el) {
+    el = Object.assign(document.createElement("div"), { id: "toast", className: "toast" });
+    el.setAttribute("role", "status");
+    document.body.append(el);
+  }
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(el.hideTimer);
+  el.hideTimer = setTimeout(() => el.classList.remove("show"), 2800);
+}

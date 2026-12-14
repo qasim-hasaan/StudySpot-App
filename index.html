@@ -27,8 +27,9 @@
         </div>
       </div>
       <aside class="map" aria-labelledby="map-title">
-        <div class="map-head"><h2 id="map-title">Campus right now</h2><p class="map-total"><strong id="stat-open">&ndash;</strong> seats open</p></div>
+        <div class="map-head"><div><h2 id="map-title">Campus right now</h2><p class="live"><i aria-hidden="true"></i><span id="live-text">Connecting</span></p></div><p class="map-total"><strong id="stat-open">&ndash;</strong> seats open</p></div>
         <div class="rooms" id="rooms"></div>
+        <p class="best" id="best"></p>
         <div class="legend"><span class="l-free">Plenty of room</span><span class="l-filling">Filling up</span><span class="l-full">Full</span></div>
       </aside>
     </div></section>
@@ -40,9 +41,17 @@
     </ol></div></section>
 
     <section class="section" id="spaces"><div class="container">
-      <div class="section-head"><div><h2>Study spaces</h2><p class="muted" id="result-count" aria-live="polite"></p></div>
-        <div class="legend"><span class="l-free">Plenty of room</span><span class="l-filling">Filling up</span><span class="l-full">Full</span></div></div>
-      <div class="grid" id="spaces-list"><div class="empty"><p class="muted">Loading study spaces...</p></div></div>
+      <div class="section-head"><div><h2>Study spaces</h2><p class="muted"><span id="result-count" aria-live="polite"></span> <button class="linkish" type="button" id="clear" hidden>Clear filters</button></p></div></div>
+      <form class="toolbar" id="filters" aria-label="Filter and sort study spaces">
+        <fieldset class="seg"><legend class="sr-only">Type of space</legend>
+          <label><input type="radio" name="type" value="all" checked><span>All</span></label><label><input type="radio" name="type" value="quiet"><span>Quiet</span></label><label><input type="radio" name="type" value="group"><span>Group</span></label>
+        </fieldset>
+        <fieldset class="toggles"><legend class="sr-only">Must have</legend>
+          <label class="toggle"><input type="checkbox" name="open"><span>Has open seats</span></label><label class="toggle"><input type="checkbox" name="wifi"><span>Wi-Fi</span></label><label class="toggle"><input type="checkbox" name="outlets"><span>Power outlets</span></label>
+        </fieldset>
+        <label class="sort">Sort by <select name="sort"><option value="open">Most seats open</option><option value="free">Least busy</option><option value="name">Name, A to Z</option></select></label>
+      </form>
+      <div class="grid" id="spaces-list"><p class="sr-only">Loading study spaces</p><div class="card skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="card skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="card skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     </div></section>
 
     <section class="join" id="join" hidden><div class="container">
