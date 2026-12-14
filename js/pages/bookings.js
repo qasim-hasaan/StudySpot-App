@@ -36,7 +36,7 @@ function passHtml(b) {
         <img src="${esc(photo(s.image_url, 640))}" alt="" width="640" height="360" loading="lazy">
         <h2><a href="${detailsUrl(s)}">${esc(s.name)}</a></h2>
         <p class="muted">${esc(s.location)}</p>
-        <dl><div><dt>When</dt><dd>${when(b)}</dd></div><div><dt>Space</dt><dd>${s.type === "quiet" ? "Quiet study" : "Group study"}</dd></div></dl>
+        <dl><div><dt>When</dt><dd>${when(b)}</dd></div><div><dt>Space</dt><dd>${s.type === "quiet" ? "Quiet study" : "Group study"}</dd></div>${s.directions ? `<div><dt>Getting there</dt><dd class="dir">${esc(s.directions)}</dd></div>` : ""}</dl>
       </div>
       <div class="pass-code">
         <canvas id="qr" width="168" height="168" aria-hidden="true"></canvas>

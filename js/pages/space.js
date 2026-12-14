@@ -115,6 +115,7 @@ function bindBooking() {
     box.innerHTML = `<h2 id="book-title">You're booked</h2>
       <div class="pass-mini"><span class="hint">Booking code</span><strong>${bookingCode(booking.id)}</strong>
       <p>${esc(s.name)}<br>${start.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })}, ${hm(start)} to ${hm(end)}</p></div>
+      ${s.directions ? `<p class="hint"><strong>Getting there:</strong> ${esc(s.directions)}</p>` : ""}
       <p class="policy">Show this code at the desk within 15 minutes of your start time.</p>
       <a class="btn btn-primary btn-block" href="/pages/bookings.html">See my bookings</a>
       <button class="btn btn-ghost btn-block" type="button" id="again" style="margin-top:.6rem">Book another slot</button>`;
