@@ -10,18 +10,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/layout.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
   <div id="site-header"></div>
   <main>
-    <section class="hero"><div class="container">
-      <h1>Find a free seat before you walk there.</h1>
-      <p>See which study spaces on campus have room right now. Search by name, type or place.</p>
-      <form class="search" id="search-form" role="search">
-        <input id="q" type="search" placeholder="Try &quot;library&quot;, &quot;quiet&quot; or &quot;Block B&quot;" aria-label="Search study spaces" autocomplete="off">
-        <button class="btn btn-gold" type="submit">Search</button>
-      </form>
+    <section class="hero"><div class="container hero-grid">
+      <div>
+        <h1>Find a free seat before you walk there.</h1>
+        <p>See which study spaces on campus have room right now. Search by name, type or place.</p>
+        <form class="search" id="search-form" role="search">
+          <input id="q" type="search" placeholder="Try &quot;library&quot;, &quot;quiet&quot; or &quot;Block B&quot;" aria-label="Search study spaces" autocomplete="off">
+          <button class="btn btn-gold" type="submit">Search</button>
+        </form>
+      </div>
+      <aside class="pulse" aria-label="Right now on campus">
+        <p class="pulse-label">Right now on campus</p>
+        <div class="stat"><strong id="stat-open">&ndash;</strong><span>open seats</span></div>
+        <div class="stat"><strong id="stat-room">&ndash;</strong><span>spaces with room</span></div>
+        <div class="stat"><strong id="stat-total">&ndash;</strong><span>study spaces</span></div>
+      </aside>
     </div></section>
     <section class="section" id="spaces"><div class="container">
       <div class="section-head"><h2>Study spaces</h2><span class="muted" id="result-count" aria-live="polite"></span></div>
