@@ -1,6 +1,6 @@
 # StudySpot
 
-Find a free study seat on campus.
+Find a free study spot on campus.
 
 **Live site:** https://studyspot-app-seven.vercel.app
 
