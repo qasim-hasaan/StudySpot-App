@@ -7,7 +7,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/layout.css">
 </head>
@@ -16,23 +16,38 @@
   <main>
     <section class="hero"><div class="container hero-grid">
       <div>
-        <h1>Find a free seat before you walk there.</h1>
-        <p>See which study spaces on campus have room right now. Search by name, type or place.</p>
+        <h1>Find a seat before you leave the lecture hall.</h1>
+        <p class="hero-lede">Live open-seat counts for every study space on campus, updated by the people who run them.</p>
         <form class="search" id="search-form" role="search">
-          <input id="q" type="search" placeholder="Try &quot;library&quot;, &quot;quiet&quot; or &quot;Block B&quot;" aria-label="Search study spaces" autocomplete="off">
-          <button class="btn btn-gold" type="submit">Search</button>
+          <input id="q" type="search" placeholder="Search by name, type or building" aria-label="Search study spaces" autocomplete="off">
+          <button class="btn btn-primary" type="submit">Search</button>
         </form>
+        <div class="quick" id="quick">Try
+          <button type="button">library</button><button type="button">quiet</button><button type="button">group</button><button type="button">Block B</button>
+        </div>
       </div>
-      <aside class="pulse" aria-label="Right now on campus">
-        <p class="pulse-label">Right now on campus</p>
-        <div class="stat"><strong id="stat-open">&ndash;</strong><span>open seats</span></div>
-        <div class="stat"><strong id="stat-room">&ndash;</strong><span>spaces with room</span></div>
-        <div class="stat"><strong id="stat-total">&ndash;</strong><span>study spaces</span></div>
+      <aside class="map" aria-labelledby="map-title">
+        <div class="map-head"><h2 id="map-title">Campus right now</h2><p class="map-total"><strong id="stat-open">&ndash;</strong> seats open</p></div>
+        <div class="rooms" id="rooms"></div>
+        <div class="legend"><span class="l-free">Plenty of room</span><span class="l-filling">Filling up</span><span class="l-full">Full</span></div>
       </aside>
     </div></section>
+
+    <section class="steps" aria-label="How StudySpot works"><div class="container"><ol>
+      <li><b>1</b><p><strong>Search</strong>Look up a library, building or the kind of space you need.</p></li>
+      <li><b>2</b><p><strong>Check the seat plan</strong>Every space shows how many seats are free right now.</p></li>
+      <li><b>3</b><p><strong>Save your spots</strong>Keep the spaces you use most on your Saved page.</p></li>
+    </ol></div></section>
+
     <section class="section" id="spaces"><div class="container">
-      <div class="section-head"><h2>Study spaces</h2><span class="muted" id="result-count" aria-live="polite"></span></div>
+      <div class="section-head"><div><h2>Study spaces</h2><p class="muted" id="result-count" aria-live="polite"></p></div>
+        <div class="legend"><span class="l-free">Plenty of room</span><span class="l-filling">Filling up</span><span class="l-full">Full</span></div></div>
       <div class="grid" id="spaces-list"><div class="empty"><p class="muted">Loading study spaces...</p></div></div>
+    </div></section>
+
+    <section class="join" id="join" hidden><div class="container">
+      <h2>Keep your usual spots one tap away.</h2>
+      <a class="btn" href="/pages/register.html">Create a free account</a>
     </div></section>
   </main>
   <div id="site-footer"></div>

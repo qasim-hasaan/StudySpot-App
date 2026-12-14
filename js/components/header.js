@@ -17,14 +17,14 @@ export async function mountHeader(active) {
 
   document.getElementById("site-header").innerHTML = `
     <header class="site-header"><div class="container bar">
-      <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>StudySpot</a>
+      <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>StudySpot</a>
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
       <nav id="nav" class="nav" aria-label="Main">${links}<div class="account">${account}</div></nav>
     </div></header>
     ${configured ? "" : '<div class="setup">Set your Supabase URL and key in <code>js/config.js</code> to turn on accounts and data.</div>'}`;
   document.getElementById("site-footer").innerHTML = `
     <footer class="site-footer"><div class="container foot-grid">
-      <div><a class="brand" href="/"><span class="mark" aria-hidden="true"></span>StudySpot</a><p>Find a free study seat on campus, before you walk there.</p></div>
+      <div><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>StudySpot</a><p>Find a free study seat on campus, before you walk there.</p></div>
       <nav aria-label="Footer"><a href="/#spaces">Study spaces</a>${me ? '<a href="/pages/saved.html">Saved</a>' : '<a href="/pages/login.html">Log in</a><a href="/pages/register.html">Sign up</a>'}</nav>
       <p class="foot-note">&copy; ${new Date().getFullYear()} StudySpot</p>
     </div></footer>`;
