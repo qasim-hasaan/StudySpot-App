@@ -407,3 +407,4 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .detail-photo img,.pass-info img{height:auto}
 .editor{margin:auto}
 .editor textarea{font-weight:400}
+.chips{align-content:start;align-items:start}

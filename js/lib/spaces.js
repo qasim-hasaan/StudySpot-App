@@ -5,8 +5,8 @@ const freeShare = (s) => (s.total_seats ? s.open_seats / s.total_seats : 0);
 // Free Unsplash License photos, used when a space has no photo of its own.
 const PHOTO = (id) => `https://images.unsplash.com/photo-${id}`;
 export const PHOTOS = {
-  quiet: ["1741707596433-06c5531473ec", "1501503069356-3c6b82a17d89", "1741699428220-65f37f3fbbcb", "1760166699654-5d0e10f51994"].map(PHOTO),
-  group: ["1758270704787-615782711641", "1564981797816-1043664bf78d", "1780742961135-7f6b965530fa"].map(PHOTO),
+  quiet: ["1564910443496-5fd2d76b47fa", "1600420870295-5e00aac0be39", "1762857995550-1fc51c8fbf2d", "1777734584066-ee6ed16a0b0e", "1769092992364-3d17d2057c1b"].map(PHOTO),
+  group: ["1746862373852-dd6f6f9a0973", "1770816307817-2fa6131e3a9b", "1553028826-f4804a6dba3b", "1564981797816-1043664bf78d"].map(PHOTO),
 };
 // Sized, compressed variant of an Unsplash photo; other URLs pass through untouched.
 export const photo = (url, w) => (url.startsWith("https://images.unsplash.com/") ? `${url}?w=${w}&q=75&auto=format&fit=crop` : url);

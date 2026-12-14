@@ -19,12 +19,14 @@ update public.study_spaces s set
   image_url   = v.img,
   description = coalesce(s.description, v.descr)
 from (values
-  ('Main Library Silent Hall',     'https://images.unsplash.com/photo-1741707596433-06c5531473ec', 'Grand reading hall with long oak tables and desk lamps. Silent study only.'),
-  ('Main Library Reading Room',    'https://images.unsplash.com/photo-1501503069356-3c6b82a17d89', 'Large reading room with rows of lamp-lit desks. Quiet study.'),
-  ('Arts Quiet Corner',            'https://images.unsplash.com/photo-1741699428220-65f37f3fbbcb', 'Small quiet corner between the stacks, good for a focused hour.'),
-  ('Engineering Study Lounge',     'https://images.unsplash.com/photo-1758270704787-615782711641', 'Tiered tables for project teams. Talking is fine.'),
-  ('Business School Atrium',       'https://images.unsplash.com/photo-1564981797816-1043664bf78d', 'Glass-walled atrium with round tables and lots of daylight.'),
-  ('Student Centre Co-work Space', 'https://images.unsplash.com/photo-1780742961135-7f6b965530fa', 'Shared tables for group work in the Student Centre.')
+  ('Main Library Silent Hall',     'https://images.unsplash.com/photo-1564910443496-5fd2d76b47fa', 'Bright reading hall with a full-height glass wall and long rows of desks. Silent study only.'),
+  ('Main Library Reading Room',    'https://images.unsplash.com/photo-1600420870295-5e00aac0be39', 'Light, open reading room between the stacks. Quiet study.'),
+  ('Arts Quiet Corner',            'https://images.unsplash.com/photo-1762857995550-1fc51c8fbf2d', 'A few lamp-lit desks by tall windows, good for a focused hour.'),
+  ('Engineering Study Lounge',     'https://images.unsplash.com/photo-1770816307817-2fa6131e3a9b', 'Long tables for project teams, with space to spread out. Talking is fine.'),
+  ('Business School Atrium',       'https://images.unsplash.com/photo-1746862373852-dd6f6f9a0973', 'Glass-roofed atrium with lots of daylight. Talking is fine.'),
+  ('Student Centre Co-work Space', 'https://images.unsplash.com/photo-1553028826-f4804a6dba3b', 'Shared tables for group work in the Student Centre.'),
+  ('Science Commons',              'https://images.unsplash.com/photo-1564981797816-1043664bf78d', 'Round tables by a glass wall overlooking the trees.'),
+  ('Night Study Room',             'https://images.unsplash.com/photo-1769092992364-3d17d2057c1b', 'Lamp-lit desks for late-night revision.')
 ) as v(name, img, descr)
 where s.name = v.name;
 

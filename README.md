@@ -60,4 +60,4 @@ studyspot/
 - As a student, the Staff portal link is hidden and `/pages/admin.html` shows "Staff only".
 - Resize below 860px: the hamburger menu appears.
 
-Space photos: [Unsplash](https://unsplash.com) (Unsplash License) by Zoshua Colah, Robert Bye, Vitaly Gariev, Drahomír Hugo Posteby-Mach, Fer Troulik and Poddar Business School.
+Space photos: [Unsplash](https://unsplash.com) (Unsplash License) by Drahomír Hugo Posteby-Mach, Johannes Mändle, Arthur Tseng, Declan Sun, Ilya Semenov, Allen Y, Tim Schmidbauer and CoWomen.
