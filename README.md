@@ -49,7 +49,7 @@ studyspot/
 
 ## Test checklist
 
-- Filter to Quiet, tick "Has open seats", sort by name; "Clear filters" brings back every space.
+- Filter to Quiet, tick "Open seats", sort by name; "Clear filters" brings back every space.
 
 - Register (you land logged in, no email step), log in, wrong password shows an error, same email twice is blocked, log out works.
 - Search "library", search "xyz" (shows the empty message), clear the box (shows all).
