@@ -1,6 +1,6 @@
 # StudySpot
 
-Find a free study seat on campus. Vite builds the site into `dist/`.
+Find a free study seat on campus.
 
 **Live site:** https://studyspot-app-seven.vercel.app
 
