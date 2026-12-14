@@ -243,6 +243,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .card-photo .status{position:absolute;left:.8rem;top:.8rem;margin:0;border:2px solid var(--ink)}
 .card h3 a{color:inherit;text-decoration:none}
 .card h3 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--yellow)}
+.card-dir{margin-top:.4rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .seats .updated{flex-basis:100%}
 .filter-bar{margin-bottom:1.5rem}
 

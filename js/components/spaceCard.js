@@ -28,7 +28,7 @@ export function spaceCard(s, saved = false) {
   const st = status(s);
   return `<article class="card" id="space-${s.id}" data-card="${s.id}" style="view-transition-name:s-${s.id}">
     <a class="card-photo" href="${detailsUrl(s)}" tabindex="-1" aria-hidden="true"><img src="${esc(photo(s.image_url, 720))}" alt="" loading="lazy" width="720" height="405"><span class="status ${st.key}">${st.label}</span></a>
-    <header><div><h3><a href="${detailsUrl(s)}">${esc(s.name)}</a></h3><p class="muted">${esc(s.location)}</p></div><span class="badge ${s.type === "quiet" ? "" : "group"}">${s.type === "quiet" ? "Quiet" : "Group"}</span></header>
+    <header><div><h3><a href="${detailsUrl(s)}">${esc(s.name)}</a></h3><p class="muted">${esc(s.location)}</p>${s.directions ? `<p class="card-dir hint" title="${esc(s.directions)}">${esc(s.directions)}</p>` : ""}</div><span class="badge ${s.type === "quiet" ? "" : "group"}">${s.type === "quiet" ? "Quiet" : "Group"}</span></header>
     ${seatPlan(s.is_active === false ? 0 : s.open_seats, s.total_seats)}
     <div class="seats"><strong>${s.open_seats}</strong><span>of ${s.total_seats} seats open</span><span class="updated">Updated ${timeAgo(s.last_updated)}</span></div>
     <div class="chips">${amenities(s).map((a) => `<span>${a}</span>`).join("") || "<span>No extras listed</span>"}</div>
