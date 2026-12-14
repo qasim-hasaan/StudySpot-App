@@ -82,3 +82,13 @@ test("map tiles keep every space and fill 3-column rows", () => {
     for (const [, wide] of t) { const span = wide ? 2 : 1; assert.ok(col + span <= 3, `gap at n=${n}`); col = (col + span) % 3; }
   }
 });
+
+test("demo details fill seeded spaces until the database has a description", () => {
+  const demo = withDefaults({ id: "x", type: "quiet", name: "Night Study Room", image_url: "storage.jpg" });
+  assert.equal(demo.open_time, "16:00");
+  assert.ok(demo.directions.length > 0);
+  assert.notEqual(demo.image_url, "storage.jpg");
+  const migrated = withDefaults({ id: "x", type: "quiet", name: "Night Study Room", image_url: "mine.jpg", description: "Mine", open_time: "10:00" });
+  assert.equal(migrated.image_url, "mine.jpg");
+  assert.equal(migrated.open_time, "10:00");
+});

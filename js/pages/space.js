@@ -3,7 +3,7 @@ import { mountHeader } from "../components/header.js";
 import { status, seatPlan, amenities } from "../components/spaceCard.js";
 import { getSavedIds, bindSave } from "../lib/saved.js";
 import { withDefaults, openState, slotsFor, photo } from "../lib/spaces.js";
-import { slotCounts, createBooking, bookingCode, needsSetup, SETUP_NOTE } from "../lib/bookings.js";
+import { slotCounts, createBooking, bookingCode, needsSetup, SETUP_NOTE, DEMO_NOTE } from "../lib/bookings.js";
 import { esc, timeAgo, toast } from "../lib/utils.js";
 
 const me = await mountHeader("home");
@@ -47,7 +47,7 @@ function renderSpace() {
         </div>
         <section class="panel"><h3>Facilities</h3>
           <ul class="facilities">${amenities(s).map((a) => `<li>${a}</li>`).join("") || '<li class="muted">No extras listed</li>'}</ul></section>
-        <section class="panel"><h3>Where to find it</h3><p>${esc(s.location)}</p></section>
+        <section class="panel"><h3>Where to find it</h3><p><strong>${esc(s.location)}</strong></p>${s.directions ? `<p class="muted">${esc(s.directions)}</p>` : ""}</section>
       </div>
       <aside class="book panel" id="book" aria-labelledby="book-title"></aside>
     </div>`;
@@ -70,7 +70,7 @@ async function renderBooking() {
   }
   const from = day(pick.offset), to = day(pick.offset + 1);
   const slots = slotsFor(from, s);
-  const res = await slotCounts(s.id, from, to);
+  const res = await slotCounts(s.id, from, to, s.total_seats);
   const setup = needsSetup(res.error);
   const counts = res.counts || new Map();
   const left = (slot) => s.total_seats - (counts.get(+slot.start) || 0);
@@ -83,6 +83,7 @@ async function renderBooking() {
       return `<label class="${off ? "off" : ""}"><input type="radio" name="slot" value="${+x.start}"${off ? " disabled" : ""}${+x.start === +pick.slot ? " checked" : ""}><span><b>${hm(x.start)}</b>to ${hm(x.end)}<br>${x.past ? "Already started" : setup ? "Not bookable yet" : n <= 0 ? "Fully booked" : `${n} of ${s.total_seats} seats left`}</span></label>`;
     }).join("") || '<p class="muted">No slots fit inside today\'s opening hours.</p>'}</fieldset>
     ${setup ? `<div class="alert alert-error">${SETUP_NOTE}</div>` : ""}
+    ${res.demo ? `<p class="hint">${DEMO_NOTE}</p>` : ""}
     <p class="policy">Check in at the desk within 15 minutes of your start time with your booking code, or the seat goes to walk-in students.</p>
     ${me
       ? `<button class="btn btn-primary btn-block" id="confirm" type="button"${pick.slot && !setup ? "" : " disabled"}>${pick.slot ? `Book ${dayLabel(pick.offset).toLowerCase()} at ${hm(new Date(pick.slot))}` : "Pick a time to book"}</button>`
@@ -102,7 +103,7 @@ function bindBooking() {
     if (!btn || !pick.slot) return;
     btn.disabled = true;
     btn.textContent = "Booking...";
-    const { booking, error } = await createBooking(s.id, new Date(pick.slot));
+    const { booking, error } = await createBooking(s.id, new Date(pick.slot), s.total_seats);
     if (error) {
       await renderBooking();
       const m = document.getElementById("book-msg");

@@ -13,18 +13,34 @@ export const photo = (url, w) => (url.startsWith("https://images.unsplash.com/")
 
 const hash = (str) => [...String(str)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+// Made-up demo details for the seeded spaces; the same values are in supabase/06_demo_data.sql.
+// [photo, open, close, whiteboard, step-free, description, directions]
+const DEMO = {
+  "Main Library Silent Hall": [PHOTOS.quiet[0], "08:00", "23:00", false, true, "Bright reading hall with a full-height glass wall and long rows of desks. Silent study only, and every desk has a lamp.", "Take the main stairs or lift to Level 2 and turn left past the issue desk. Lift from the ground-floor lobby."],
+  "Main Library Reading Room": [PHOTOS.quiet[1], "08:00", "22:00", false, true, "Light, open reading room between the stacks. Quiet study with reference books close at hand.", "Ground entrance, then straight ahead through the security gates. The room is on your right after the catalogue computers."],
+  "Arts Quiet Corner": [PHOTOS.quiet[2], "09:00", "19:00", false, false, "A few lamp-lit desks by tall windows, good for a focused hour between seminars.", "Arts Building, Level 2, at the end of the east corridor next to Seminar Room 2.14. Stairs only."],
+  "Night Study Room": [PHOTOS.quiet[4], "16:00", "23:30", false, true, "Lamp-lit desks for late-night revision. Card access after 20:00.", "Main Library basement. Use the side entrance on Library Walk after 20:00 and tap your student card."],
+  "Engineering Study Lounge": [PHOTOS.group[1], "08:00", "21:00", true, true, "Long tables for project teams, with room to spread out drawings and laptops. Talking is fine.", "Block B ground floor, through the doors opposite the workshop. Step-free from the car park entrance."],
+  "Business School Atrium": [PHOTOS.group[0], "07:30", "22:00", false, true, "Glass-roofed atrium with lots of daylight and a cafe counter. Talking is fine.", "Business Building main entrance. The atrium is the open space past reception; the cafe closes at 17:00."],
+  "Student Centre Co-work Space": [PHOTOS.group[2], "09:00", "23:00", true, true, "Shared tables and two whiteboard walls for group work, right above the food court.", "Student Centre, Level 2. Take the escalator from the food court and head toward the Students' Union office."],
+  "Science Commons": [PHOTOS.group[3], "08:00", "22:00", true, true, "Round tables by a glass wall overlooking the trees. Popular with lab groups writing up reports.", "Science Building, Level 3. Lift from the atrium, then follow signs for the Commons past the chemistry labs."],
+};
+
 // Fills in fields added by supabase/05_bookings_and_staff.sql, so pages work before it is run.
 export function withDefaults(s) {
   const pool = PHOTOS[s.type] || PHOTOS.quiet;
+  // Before the migration (no description column) the demo details stand in, photo included.
+  const d = s.description == null ? DEMO[s.name] : null;
   return {
     ...s,
-    image_url: s.image_url || pool[hash(s.id) % pool.length],
-    description: s.description || (s.type === "quiet" ? "Quiet study space. Keep phones on silent." : "Group study space. Talking is fine."),
-    open_time: (s.open_time || "07:00").slice(0, 5),
-    close_time: (s.close_time || "23:00").slice(0, 5),
+    image_url: d?.[0] || s.image_url || pool[hash(s.id) % pool.length],
+    description: s.description || d?.[5] || (s.type === "quiet" ? "Quiet study space. Keep phones on silent." : "Group study space. Talking is fine."),
+    directions: s.directions || d?.[6] || "",
+    open_time: (s.open_time || d?.[1] || "07:00").slice(0, 5),
+    close_time: (s.close_time || d?.[2] || "23:00").slice(0, 5),
     is_active: s.is_active !== false,
-    has_whiteboard: !!s.has_whiteboard,
-    is_accessible: !!s.is_accessible,
+    has_whiteboard: !!(s.has_whiteboard ?? d?.[3]),
+    is_accessible: !!(s.is_accessible ?? d?.[4]),
   };
 }
 

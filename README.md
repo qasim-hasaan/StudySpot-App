@@ -40,7 +40,8 @@ studyspot/
 2. **Keys:** Project Settings > API. Copy the Project URL and anon key into `js/config.js`.
 3. **No email confirmation:** Authentication > Providers > Email > turn "Confirm email" off. (`02_demo_features.sql` also auto-confirms new accounts as a backup.)
 4. **Roles:** every sign-up is a **student**. Only SQL can make an admin: run `supabase/04_separate_roles.sql` after editing your admin email in it. The header shows a Student or Admin badge so you always know which account you are in.
-5. **Bookings and staff portal:** run `supabase/05_bookings_and_staff.sql`. It adds photos, hours, open/closed and extra facilities to spaces, the bookings table with its rules, and the staff change log. Until it runs, booking shows a setup note and the staff portal only counts seats.
+5. **Bookings and staff portal:** run `supabase/05_bookings_and_staff.sql`. It adds photos, hours, open/closed and extra facilities to spaces, the bookings table with its rules, and the staff change log. Until it runs, the site is in **demo mode**: spaces use made-up hours, descriptions and directions, slot availability is simulated, and bookings are kept in the browser (localStorage) only.
+   Then run `supabase/06_demo_data.sql` for the same made-up content in the database: hours, directions, four extra spaces, fresh seat counts and some staff activity history.
 6. **If admin cannot edit:** run `supabase/03_fix_admin.sql`, then log out and back in.
 7. **Run locally:** `npm install`, then `npm run dev` and open the printed address. `npm test` checks the filter and sort helpers.
 8. **GitHub:** `git init`, commit, push to a new repository.
