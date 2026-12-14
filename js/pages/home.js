@@ -2,7 +2,7 @@ import { sb, configured } from "../lib/supabase.js";
 import { mountHeader } from "../components/header.js";
 import { spaceCard, status } from "../components/spaceCard.js";
 import { getSavedIds, bindSave } from "../lib/saved.js";
-import { filterSpaces, sortSpaces, bestBet, mapTiles } from "../lib/spaces.js";
+import { filterSpaces, sortSpaces, bestBet, mapTiles, withDefaults } from "../lib/spaces.js";
 import { esc } from "../lib/utils.js";
 
 const me = await mountHeader("home");
@@ -13,6 +13,7 @@ const $ = (id) => document.getElementById(id);
 const list = $("spaces-list"), input = $("q"), filters = $("filters"), count = $("result-count"), clear = $("clear");
 const state = { term: "", type: "all", open: false, wifi: false, outlets: false, sort: "open" };
 let all = [];
+let raw = ""; // last response, to skip re-rendering when nothing changed
 let seen = new Map(); // id -> open seats at the last fetch, to highlight what changed
 let fetchedAt = 0;
 let intro = true;
@@ -58,9 +59,11 @@ async function refresh() {
   }
   fetchedAt = Date.now();
   tick();
-  if (JSON.stringify(data) === JSON.stringify(all)) return;
+  if (JSON.stringify(data) === raw) return;
+  raw = JSON.stringify(data);
   const changed = new Set(data.filter((s) => seen.has(s.id) && seen.get(s.id) !== s.open_seats).map((s) => s.id));
-  all = data;
+  // Spaces staff have closed are hidden from students on the home page.
+  all = data.map(withDefaults).filter((s) => s.is_active);
   seen = new Map(data.map((s) => [s.id, s.open_seats]));
   renderMap(changed);
   renderList(changed);

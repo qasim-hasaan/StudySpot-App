@@ -4,3 +4,4 @@ dist
 .env.local
 .DS_Store
 *.log
+stitch_studyspace_booking_platform/

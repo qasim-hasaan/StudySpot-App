@@ -6,13 +6,13 @@ export async function mountHeader(active) {
   const me = await getProfile();
   const link = (href, label, key) => `<a href="${href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`;
   const links = [
-    link("/", "Home", "home"),
-    link("/#spaces", "Study spaces", "spaces"),
+    link("/", "Find a seat", "home"),
     me ? link("/pages/saved.html", "Saved", "saved") : "",
-    me?.role === "admin" ? link("/pages/admin.html", "Admin", "admin") : "",
+    me ? link("/pages/bookings.html", "My bookings", "bookings") : "",
+    me?.role === "admin" ? link("/pages/admin.html", "Staff portal", "admin") : "",
   ].join("");
   const account = me
-    ? `<span class="who" title="${esc(me.email)}">${esc(me.email)}</span><span class="role${me.role === "admin" ? " admin" : ""}">${me.role === "admin" ? "Admin" : "Student"}</span><button class="btn btn-ghost" id="logout" type="button">Log out</button>`
+    ? `<span class="who" title="${esc(me.email)}">${esc(me.email)}</span><span class="role${me.role === "admin" ? " admin" : ""}">${me.role === "admin" ? "Staff" : "Student"}</span><button class="btn btn-ghost" id="logout" type="button">Log out</button>`
     : `${link("/pages/login.html", "Log in", "login")}<a class="btn btn-gold" href="/pages/register.html">Sign up</a>`;
 
   document.getElementById("site-header").innerHTML = `
@@ -25,7 +25,7 @@ export async function mountHeader(active) {
   document.getElementById("site-footer").innerHTML = `
     <footer class="site-footer"><div class="container foot-grid">
       <div><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>StudySpot</a><p>Find a free study seat on campus, before you walk there.</p></div>
-      <nav aria-label="Footer"><a href="/#spaces">Study spaces</a>${me ? '<a href="/pages/saved.html">Saved</a>' : '<a href="/pages/login.html">Log in</a><a href="/pages/register.html">Sign up</a>'}</nav>
+      <nav aria-label="Footer"><a href="/#spaces">Study spaces</a>${me ? '<a href="/pages/saved.html">Saved</a><a href="/pages/bookings.html">My bookings</a>' : '<a href="/pages/login.html">Log in</a><a href="/pages/register.html">Sign up</a>'}</nav>
       <p class="foot-note">&copy; ${new Date().getFullYear()} StudySpot</p>
     </div></footer>`;
 

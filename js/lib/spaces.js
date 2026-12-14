@@ -2,6 +2,53 @@
 
 const freeShare = (s) => (s.total_seats ? s.open_seats / s.total_seats : 0);
 
+// Free Unsplash License photos, used when a space has no photo of its own.
+const PHOTO = (id) => `https://images.unsplash.com/photo-${id}`;
+export const PHOTOS = {
+  quiet: ["1741707596433-06c5531473ec", "1501503069356-3c6b82a17d89", "1741699428220-65f37f3fbbcb", "1760166699654-5d0e10f51994"].map(PHOTO),
+  group: ["1758270704787-615782711641", "1564981797816-1043664bf78d", "1780742961135-7f6b965530fa"].map(PHOTO),
+};
+// Sized, compressed variant of an Unsplash photo; other URLs pass through untouched.
+export const photo = (url, w) => (url.startsWith("https://images.unsplash.com/") ? `${url}?w=${w}&q=75&auto=format&fit=crop` : url);
+
+const hash = (str) => [...String(str)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+// Fills in fields added by supabase/05_bookings_and_staff.sql, so pages work before it is run.
+export function withDefaults(s) {
+  const pool = PHOTOS[s.type] || PHOTOS.quiet;
+  return {
+    ...s,
+    image_url: s.image_url || pool[hash(s.id) % pool.length],
+    description: s.description || (s.type === "quiet" ? "Quiet study space. Keep phones on silent." : "Group study space. Talking is fine."),
+    open_time: (s.open_time || "07:00").slice(0, 5),
+    close_time: (s.close_time || "23:00").slice(0, 5),
+    is_active: s.is_active !== false,
+    has_whiteboard: !!s.has_whiteboard,
+    is_accessible: !!s.is_accessible,
+  };
+}
+
+const atTime = (day, hhmm) => { const [h, m] = hhmm.split(":").map(Number); const d = new Date(day); d.setHours(h, m, 0, 0); return d; };
+
+// Open or closed right now, from the space's daily hours (browser time zone).
+export function openState(s, now = new Date()) {
+  const open = atTime(now, s.open_time), close = atTime(now, s.close_time);
+  if (now >= open && now < close) return { open: true, label: `Open until ${s.close_time}` };
+  return { open: false, label: now < open ? `Opens at ${s.open_time}` : `Closed, opens ${s.open_time} tomorrow` };
+}
+
+export const SLOT_MINUTES = 90;
+// 90-minute slots from opening time that end by closing time. A slot that started
+// less than 15 minutes ago can still be booked, matching the database rule.
+export function slotsFor(day, s, now = new Date()) {
+  const out = [];
+  const close = atTime(day, s.close_time);
+  for (let start = atTime(day, s.open_time); +start + SLOT_MINUTES * 60000 <= +close; start = new Date(+start + SLOT_MINUTES * 60000)) {
+    out.push({ start, end: new Date(+start + SLOT_MINUTES * 60000), past: +start < +now - 15 * 60000 });
+  }
+  return out;
+}
+
 // shortcut: filters the full list in the browser, fine for a campus-sized list; move to the query past a few hundred spaces.
 export function filterSpaces(all, { term = "", type = "all", open = false, wifi = false, outlets = false } = {}) {
   const t = term.trim().toLowerCase();

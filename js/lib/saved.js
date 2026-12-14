@@ -19,7 +19,7 @@ export function bindSave(container, me, saved, onToggle) {
   container.addEventListener("click", async (e) => {
     const b = e.target.closest(".save-btn");
     if (!b) return;
-    if (!me) { location.href = "/pages/login.html"; return; }
+    if (!me) { location.href = "/pages/login.html?next=" + encodeURIComponent(location.pathname + location.search); return; }
     const id = b.dataset.id;
     const on = !saved.has(id);
     b.disabled = true;

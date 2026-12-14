@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My bookings | StudySpot</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <section class="page-head"><div class="container"><h1>My bookings</h1><p>Show your pass at the desk within 15 minutes of your start time.</p></div></section>
+    <section class="section"><div class="container">
+      <fieldset class="seg tabs" id="tabs"><legend class="sr-only">Show</legend>
+        <label><input type="radio" name="tab" value="upcoming" checked><span>Upcoming</span></label>
+        <label><input type="radio" name="tab" value="past"><span>Past</span></label>
+      </fieldset>
+      <div id="bookings-root"><p class="sr-only">Loading your bookings</p><div class="card skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    </div></section>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="/js/pages/bookings.js"></script>
+</body>
+</html>

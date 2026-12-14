@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin | StudySpot</title>
+  <title>Staff portal | StudySpot</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,11 +14,12 @@
 <body>
   <div id="site-header"></div>
   <main>
-    <section class="page-head"><div class="container"><h1>Manage study spaces</h1><p>Add spaces, edit their details and open seats, or remove them. Students see changes within seconds.</p></div></section>
+    <section class="page-head"><div class="container staff-head"><div><h1>Staff portal</h1><p>Count seats as people come and go, close a space for maintenance, and add new spaces. Students see every change within seconds.</p></div><button class="btn btn-yellow" type="button" id="add" hidden>Add a study space</button></div></section>
     <section class="section"><div class="container">
-            <div id="admin-root"><div class="empty"><p class="muted">Loading...</p></div></div>
+      <div id="admin-root"><div class="empty"><p class="muted">Loading...</p></div></div>
     </div></section>
   </main>
+  <dialog class="editor" id="editor" aria-labelledby="editor-title"></dialog>
   <div id="site-footer"></div>
   <script type="module" src="/js/pages/admin.js"></script>
 </body>

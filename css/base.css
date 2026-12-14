@@ -42,3 +42,5 @@ img,svg{max-width:100%}
 .alert[hidden]{display:none}
 .alert-error{background:#FCEDED;border-color:#EDB7B7;color:var(--full)}
 .alert-ok{background:#E8F5EE;border-color:#A9D8BF;color:var(--free)}
+.btn-sm{padding:.4rem .95rem;font-size:.92rem}
+[hidden]{display:none!important}
