@@ -25,9 +25,9 @@
 .hero::after{content:"";display:block;width:72px;height:3px;background:var(--gold);margin:2.5rem 0 0 max(1rem,calc((100% - 1120px)/2))}
 .search{display:flex;gap:.6rem;max-width:640px}
 .pulse{border:1px solid rgba(184,137,43,.45);border-radius:6px;padding:1.5rem;display:grid;gap:1.1rem;background:rgba(255,255,255,.03)}
-.pulse-label{font-size:.85rem;font-weight:700;color:var(--gold)}
+.pulse-label,.hero .pulse-label{font-size:.85rem;font-weight:700;color:var(--gold);margin:0}
 .stat{display:flex;align-items:baseline;gap:.7rem;border-top:1px solid rgba(184,137,43,.25);padding-top:1rem}
-.stat strong{font:600 2.6rem/1 var(--serif);color:#fff;min-width:2.5ch}
+.stat strong{font:600 2.6rem/1 var(--serif);color:#fff;min-width:2.5ch;font-variant-numeric:lining-nums}
 .stat span{color:#D8CBB0}
 .search input{flex:1}
 
@@ -47,7 +47,7 @@
 .seats-num{display:flex;align-items:baseline;gap:.5rem}
 .meter{height:6px;border-radius:99px;background:var(--gold-soft);overflow:hidden}
 .meter span{display:block;height:100%;background:var(--gold);border-radius:inherit}
-.seats strong{font:600 3.2rem/1 var(--serif);color:var(--gold-deep)}
+.seats strong{font:600 3.2rem/1 var(--serif);color:var(--gold-deep);font-variant-numeric:lining-nums}
 .seats.none strong{color:var(--muted)}
 .card:hover{border-color:var(--gold);box-shadow:0 6px 18px rgba(42,34,24,.08)}
 .chips{display:flex;gap:.4rem;flex-wrap:wrap}
