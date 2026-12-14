@@ -125,16 +125,11 @@ main:has(>.auth-wrap){background-image:linear-gradient(var(--grid) 1px,transpare
 /* Admin */
 .panel{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:1.4rem;margin-bottom:2rem}
 .panel h3{margin-bottom:1rem}
-.admin-layout{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:2rem;align-items:start}
-.admin-layout>.panel{position:sticky;top:86px;margin-bottom:0;box-shadow:6px 6px 0 var(--yellow)}
-.admin-list{display:grid;gap:1rem}
 .edit{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1.2rem}
-.panel .edit{border:0;padding:0}
 .edit-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:end}
 .edit label{display:grid;gap:.3rem;font-size:.88rem;font-weight:700}
 .edit input:not([type=checkbox]),.edit select{font:inherit;font-weight:400;padding:.6rem .7rem;border:2px solid var(--line);border-radius:8px;background:#fff;width:100%}
 .edit input:focus,.edit select:focus{border-color:var(--blue);outline:none}
-.edit .check{display:flex;align-items:center;gap:.5rem;font-weight:400;font-size:.98rem;padding-bottom:.6rem}
 .edit-actions{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
 .msg{font-size:.9rem;color:var(--muted)}
 .msg.err{color:var(--full)}.msg.ok{color:var(--free)}
@@ -150,9 +145,8 @@ main:has(>.auth-wrap){background-image:linear-gradient(var(--grid) 1px,transpare
 .foot-note{text-align:right}
 
 @media (max-width:900px){
-  .hero-grid,.auth-grid,.admin-layout{grid-template-columns:1fr}
+  .hero-grid,.auth-grid{grid-template-columns:1fr}
   .auth-side{display:none}
-  .admin-layout>.panel{position:static}
   .steps ol{grid-template-columns:1fr}
   .steps li,.steps li:first-child{border-left:0;border-top:1px solid rgba(255,255,255,.18);padding:1.1rem 0}
   .steps li:first-child{border-top:0}
