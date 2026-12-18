@@ -25,7 +25,7 @@ export async function mountHeader(active) {
   document.getElementById("site-footer").innerHTML = `
     <footer class="site-footer"><div class="container foot-grid">
       <div><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>StudySpot</a><p>Find a free study seat on campus, before you walk there.</p></div>
-      <nav aria-label="Footer"><a href="/#spaces">Study spaces</a>${me ? '<a href="/pages/saved.html">Saved</a><a href="/pages/bookings.html">My bookings</a>' : '<a href="/pages/login.html">Log in</a><a href="/pages/register.html">Sign up</a>'}</nav>
+      <nav aria-label="Footer"><a href="/#spaces">Study spaces</a>${me ? '<a href="/pages/saved.html">Saved</a><a href="/pages/bookings.html">My bookings</a>' : '<a href="/pages/login.html">Log in</a><a href="/pages/register.html">Sign up</a>'}<a href="/pages/terms.html">Terms of use</a></nav>
       <p class="foot-note">&copy; ${new Date().getFullYear()} StudySpot</p>
     </div></footer>`;
 

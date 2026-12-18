@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test js/lib/"
+    "test": "node --test \"js/lib/*.test.js\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
