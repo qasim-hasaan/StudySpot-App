@@ -1,64 +1,141 @@
 # StudySpot
 
-Find a free study spot on campus.
+<a href="https://studyspot-app-seven.vercel.app"><img src="docs/screenshots/home.webp" alt="StudySpot homepage: the headline Find a seat before you leave the lecture hall, a search box, and a live campus map of open seats per study space" width="100%"></a>
 
-**Live site:** https://studyspot-app-seven.vercel.app
+Find a free study seat on campus before walking there, and book it.
 
-Covers the Done cards on the Trello board:
+**Live: [studyspot-app-seven.vercel.app](https://studyspot-app-seven.vercel.app)** · Plain HTML, CSS and JavaScript · Supabase · Vite
 
-| Card | What it does |
-|------|--------------|
-| US-01 Account and login | Register with email and password, log in, wrong-password error, duplicate email blocked, logged-in state, log out |
-| US-02 Search study spaces | Keyword search over name, type and location; full list when empty; "No study spaces found" message |
-| US-11 Update availability | Admin sets open seats (0 to total); students see it within seconds; student access refused by database rules |
-| Demo extras | Sign up logs you straight in; students save spaces to a Saved page; admin adds, edits (all details) and deletes spaces |
-| Space details and booking | Photo, live seats, opening hours, noise level and facilities for each space; book a 90-minute slot up to 3 days ahead; full and past slots are blocked; share link |
-| My bookings | Pass with QR code and booking code, live countdown, cancel before the start, past sessions with Book again |
-| Staff portal | Seat counter (-5/-1/+1/+5), open or close a space with a reason, occupancy and bookings-today stats, change log, add/edit dialog with a live student-card preview |
-| Find a seat faster | Live campus map with a best-bet pick and "updated Xs ago" label; filter by type, open seats, Wi-Fi and power outlets; sort by most seats, least busy or name |
+## The problem
+
+At busy times students walk from library to library looking for a free desk, and the people who run those spaces have no simple way to say "we're full" or "the atrium has room". StudySpot puts a live open-seat count on every study space, lets students book a seat ahead, and gives staff a quick way to keep the numbers honest.
+
+## Who it's for
+
+- **Students** looking for somewhere to study: quiet or group, with Wi-Fi or power outlets, open now.
+- **Staff** who run study spaces and update seat counts, opening hours and closures through the day.
+
+## What it does
+
+**For students**
+- Live campus map with open seats per space and a "best bet right now" pick that skips full spaces.
+- Keyword search over name, type and location; filter by type, open seats, Wi-Fi and power outlets; sort by most seats, least busy or name.
+- Space page with photo, live seat plan, today's hours, noise level, facilities and directions.
+- Book a 90-minute slot up to three days ahead. Full and already-started slots are blocked.
+- My bookings: a pass with QR code and booking code, a live countdown, cancel before the start, and past sessions with **Book again**.
+- Save spaces to a Saved page that persists across log-ins.
+
+**For staff**
+- Seat counter (−5, −1, +1, +5) with a single save, open or close a space with a reason, occupancy and bookings-today stats, and a change log.
+- Add and edit spaces in a dialog with a live preview of the student card.
+
+**Accounts and access**
+- Email and password sign-up (you land logged in), log-in errors, duplicate emails blocked.
+- Every sign-up is a student. Only SQL can make an account staff, and Supabase row-level security refuses student writes to seat counts and spaces; the staff portal shows "Staff only" to students.
+
+## Booking flow
+
+1. Open a space from the map, the list or a shared link.
+2. Pick a day (today and the next two) and a free 90-minute slot.
+3. Log in if needed, then confirm. The pass with a QR code and booking code appears on **My bookings**.
+4. Show the code at the desk within 15 minutes of the start time (the policy shown to students; check-in itself happens at the desk).
+5. Cancel any time before the start; past sessions move to **Past**.
+
+## Screens
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home-2.webp" alt="Study spaces list with type, open seats, Wi-Fi and power outlet filters and cards showing seat plans"><br><sub><b>Study spaces</b> · filters, sort and seat plans</sub></td>
+    <td width="50%"><img src="docs/screenshots/space.webp" alt="Business School Atrium page with photo and the Book a seat panel with day and time choices"><br><sub><b>Space page</b> · day and 90-minute slot picker</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/space-2.webp" alt="Space details: live seats, today's hours, noise level, facilities and directions, next to the booking panel"><br><sub><b>Details</b> · live seats, hours, noise, facilities and directions</sub></td>
+  </tr>
+</table>
+
+<p>
+  <img src="docs/screenshots/home-m.webp" alt="Homepage on a phone" width="32%">
+  <img src="docs/screenshots/space-m.webp" alt="Space page on a phone" width="32%">
+</p>
+
+Screenshots are from the live site (December 2026), logged out.
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Pages | Plain HTML, CSS and JavaScript modules, one script per page; no framework |
+| Build | Vite (multi-page build into `dist/`) |
+| Accounts and data | Supabase: Auth, Postgres, row-level security, Realtime for seat counts |
+| Booking pass | `qrcode` |
+| Tests | `node:test` on the pure helpers (filter, sort, hours, slots, bookings) |
+| Hosting | Vercel |
 
 ## Folder structure
 
 ```
-studyspot/
-  index.html              Home: hero, search, study spaces
-  pages/                  login, register, saved, space (details + booking), bookings, admin (staff portal)
-  css/                    base.css (tokens, forms, buttons), layout.css (header, pages)
-  js/
-    config.js             Supabase URL, key, optional email domain
-    lib/                  supabase.js, auth.js, saved.js, bookings.js, utils.js, spaces.js (filter, sort, hours, slots; tested)
-    components/           header.js (hamburger nav + footer), spaceCard.js
-    pages/                one script per page
-  assets/                 favicon.svg
-  supabase/               schema.sql (tables, rules, seed data), 02 to 05 updates
-  vercel.json
+index.html              Home: hero, search, study spaces
+pages/                  login, register, saved, space (details + booking), bookings, admin (staff portal)
+css/                    base.css (tokens, forms, buttons), layout.css (header, pages)
+js/
+  config.js             Supabase URL, anon key, optional email domain
+  lib/                  supabase.js, auth.js, saved.js, bookings.js, utils.js, spaces.js (filter, sort, hours, slots; tested)
+  components/           header.js (hamburger nav + footer), spaceCard.js
+  pages/                one script per page
+assets/                 favicon.svg
+supabase/               schema.sql (tables, rules, seed data), 02 to 06 updates
+vercel.json
 ```
 
-## Setup
+## Run locally
 
-1. **Supabase:** create a project. In SQL Editor run `supabase/schema.sql`, then `supabase/02_demo_features.sql` (both can be re-run safely; always keep that order).
-2. **Keys:** Project Settings > API. Copy the Project URL and anon key into `js/config.js`.
+Needs Node 22 or later.
+
+```bash
+npm install
+npm run dev      # Vite dev server; open the printed address
+npm test         # 11 tests for the filter, sort, slot and booking helpers
+npm run build    # production build into dist/
+npm run preview  # serve the build
+```
+
+Without the bookings tables (step 5 below) the site runs in **demo mode**: spaces use made-up hours, descriptions and directions, slot availability is simulated, and bookings are kept in the browser (localStorage) only.
+
+## Supabase setup
+
+1. **Project:** create a Supabase project. In SQL Editor run `supabase/schema.sql`, then `supabase/02_demo_features.sql` (both can be re-run safely; keep that order).
+2. **Keys:** Project Settings > API. Copy the Project URL and anon key into `js/config.js`. The anon key is public by design; the row-level security rules in the SQL files are what protect the data. Never put the service role key in this repository.
 3. **No email confirmation:** Authentication > Providers > Email > turn "Confirm email" off. (`02_demo_features.sql` also auto-confirms new accounts as a backup.)
-4. **Roles:** every sign-up is a **student**. Only SQL can make an admin: run `supabase/04_separate_roles.sql` after editing your admin email in it. The header shows a Student or Admin badge so you always know which account you are in.
-5. **Bookings and staff portal:** run `supabase/05_bookings_and_staff.sql`. It adds photos, hours, open/closed and extra facilities to spaces, the bookings table with its rules, and the staff change log. Until it runs, the site is in **demo mode**: spaces use made-up hours, descriptions and directions, slot availability is simulated, and bookings are kept in the browser (localStorage) only.
-   Then run `supabase/06_demo_data.sql` for the same made-up content in the database: hours, directions, four extra spaces, fresh seat counts and some staff activity history.
-6. **If admin cannot edit:** run `supabase/03_fix_admin.sql`, then log out and back in.
-7. **Run locally:** `npm install`, then `npm run dev` and open the printed address. `npm test` checks the filter and sort helpers.
-8. **GitHub:** `git init`, commit, push to a new repository.
-9. **Vercel:** Add New > Project > import the repository. Vercel reads `vercel.json` (Vite, `npm run build`, output `dist`). Deploy.
-10. **Supabase URL settings:** Authentication > URL Configuration. Set Site URL to your Vercel address.
+4. **Roles:** every sign-up is a **student**. To make a staff account, edit the admin email in `supabase/04_separate_roles.sql` and run it. The header shows a Student or Admin badge.
+5. **Bookings and staff portal:** run `supabase/05_bookings_and_staff.sql` (photos, hours, open/closed, extra facilities, the bookings table with its rules, the staff change log). Then `supabase/06_demo_data.sql` for the same made-up content in the database: hours, directions, four extra spaces, fresh seat counts and some staff activity.
+6. **If staff cannot edit:** run `supabase/03_fix_admin.sql`, then log out and back in.
+7. **URL settings:** Authentication > URL Configuration. Set Site URL to your deployed address.
 
-## Test checklist
+## Deploy
+
+Vercel: Add New > Project > import the repository. Vercel reads `vercel.json` (Vite, `npm run build`, output `dist`). Pushes to `main` deploy to production. GitHub Actions runs the tests and the build on every pull request.
+
+## Manual test checklist
 
 - Filter to Quiet, tick "Open seats", sort by name; "Clear filters" brings back every space.
-
-- Register (you land logged in, no email step), log in, wrong password shows an error, same email twice is blocked, log out works.
-- Search "library", search "xyz" (shows the empty message), clear the box (shows all).
-- As a student, press Save on a space; it appears on the Saved page and stays after logging out and back in.
-- As admin, add a space, edit its details, delete it. Set open seats above the total (rejected), then a valid number. Open the home page in another tab and watch it change.
+- Register (you land logged in, no email step), log in, a wrong password shows an error, the same email twice is blocked, log out works.
+- Search "library", search "xyz" (shows "No study spaces found"), clear the box (shows all).
+- As a student, Save a space; it appears on the Saved page and stays after logging out and back in.
+- As staff, add a space, edit its details, delete it. Set open seats above the total (rejected), then a valid number. Open the home page in another tab and watch it change.
 - Open a space, pick a day and time, book it; the pass with QR code appears on My bookings. Cancel it; it moves to Past.
 - As staff, tap +1 a few times (one save), close a space with a reason (students cannot book it), and add a space with the dialog.
 - As a student, the Staff portal link is hidden and `/pages/admin.html` shows "Staff only".
 - Resize below 860px: the hamburger menu appears.
 
-Space photos: [Unsplash](https://unsplash.com) (Unsplash License) by Drahomír Hugo Posteby-Mach, Johannes Mändle, Arthur Tseng, Declan Sun, Ilya Semenov, Allen Y, Tim Schmidbauer and CoWomen.
+## Status and known limitations
+
+Working prototype, built against user stories on a Trello board (US-01 accounts, US-02 search, US-11 staff seat updates, plus booking and the staff portal).
+
+- **The live site is in demo mode.** The bookings SQL (step 5) has not been run on its database, so bookings made there are saved in that browser only and slot availability is simulated.
+- The campuses, spaces, hours and staff activity are made up for the demo; no institution is involved.
+- Seat counts are entered by staff, not measured by sensors.
+- Email confirmation is turned off to keep sign-up quick for the demo.
+
+## Credits
+
+Space photos from [Unsplash](https://unsplash.com) (Unsplash License) by Drahomír Hugo Posteby-Mach, Johannes Mändle, Arthur Tseng, Declan Sun, Ilya Semenov, Allen Y, Tim Schmidbauer and CoWomen.
