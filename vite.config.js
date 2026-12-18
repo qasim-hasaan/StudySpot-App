@@ -18,6 +18,7 @@ export default defineConfig({
         admin: resolve(root, 'pages/admin.html'),
         space: resolve(root, 'pages/space.html'),
         bookings: resolve(root, 'pages/bookings.html'),
+        terms: resolve(root, 'pages/terms.html'),
       },
     },
   },

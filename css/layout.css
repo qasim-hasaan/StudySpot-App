@@ -404,3 +404,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .editor{margin:auto}
 .editor textarea{font-weight:400}
 .chips{align-content:start;align-items:start}
+
+.terms h2{font-size:1.35rem;margin:2.2rem 0 .6rem}
+.terms ul{max-width:62ch;padding-left:1.2rem}
+.terms li{margin:.4rem 0}
