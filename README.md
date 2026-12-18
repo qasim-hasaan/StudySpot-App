@@ -30,7 +30,7 @@ At busy times students walk from library to library looking for a free desk, and
 - Add and edit spaces in a dialog with a live preview of the student card.
 
 **Accounts and access**
-- Email and password sign-up (you land logged in), log-in errors, duplicate emails blocked.
+- Email and password sign-up (you land logged in), log-in errors, duplicate emails blocked. Sign-up links to the [Terms of use](pages/terms.html).
 - Every sign-up is a student. Only SQL can make an account staff, and Supabase row-level security refuses student writes to seat counts and spaces; the staff portal shows "Staff only" to students.
 
 ## Booking flow
@@ -69,13 +69,13 @@ Screenshots are from the live site (December 2026), logged out.
 | Accounts and data | Supabase: Auth, Postgres, row-level security, Realtime for seat counts |
 | Booking pass | `qrcode` |
 | Tests | `node:test` on the pure helpers (filter, sort, hours, slots, bookings) |
-| Hosting | Vercel |
+| Hosting | Vercel, with a strict Content-Security-Policy and anti-framing headers (`vercel.json`) |
 
 ## Folder structure
 
 ```
 index.html              Home: hero, search, study spaces
-pages/                  login, register, saved, space (details + booking), bookings, admin (staff portal)
+pages/                  login, register, saved, space (details + booking), bookings, admin (staff portal), terms
 css/                    base.css (tokens, forms, buttons), layout.css (header, pages)
 js/
   config.js             Supabase URL, anon key, optional email domain
@@ -104,7 +104,7 @@ Without the bookings tables (step 5 below) the site runs in **demo mode**: space
 ## Supabase setup
 
 1. **Project:** create a Supabase project. In SQL Editor run `supabase/schema.sql`, then `supabase/02_demo_features.sql` (both can be re-run safely; keep that order).
-2. **Keys:** Project Settings > API. Copy the Project URL and anon key into `js/config.js`. The anon key is public by design; the row-level security rules in the SQL files are what protect the data. Never put the service role key in this repository.
+2. **Keys:** Project Settings > API. Copy the Project URL and anon key into `js/config.js`. The anon key is public by design; the row-level security rules in the SQL files are what protect the data. Never put the service role key in this repository. If you use a different Supabase project, also replace its address in the `Content-Security-Policy` header in `vercel.json`, or the browser will block the requests.
 3. **No email confirmation:** Authentication > Providers > Email > turn "Confirm email" off. (`02_demo_features.sql` also auto-confirms new accounts as a backup.)
 4. **Roles:** every sign-up is a **student**. To make a staff account, edit the admin email in `supabase/04_separate_roles.sql` and run it. The header shows a Student or Admin badge.
 5. **Bookings and staff portal:** run `supabase/05_bookings_and_staff.sql` (photos, hours, open/closed, extra facilities, the bookings table with its rules, the staff change log). Then `supabase/06_demo_data.sql` for the same made-up content in the database: hours, directions, four extra spaces, fresh seat counts and some staff activity.
