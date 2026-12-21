@@ -140,7 +140,7 @@ function tick() {
   const latest = simulated
     ? all.reduce((last, s) => s.simulated_seats ? Math.max(last, Date.parse(s.last_updated)) : last, 0)
     : fetchedAt;
-  const freshness = simulated ? "Demo live, updated" : now - latest < 60000 ? "Live, updated" : "Updated";
+  const freshness = now - latest < 60000 ? "Live, updated" : "Updated";
   $("live-text").textContent = `${freshness} ${timeAgo(latest, now)}`;
   all.forEach((s) => {
     const label = cardFor(s.id)?.querySelector("[data-seat-update]");

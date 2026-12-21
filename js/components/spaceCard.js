@@ -23,7 +23,7 @@ export function amenities(s) {
 
 export const detailsUrl = (s) => `/pages/space.html?id=${encodeURIComponent(s.id)}`;
 
-export const seatUpdateText = (s, now) => `${s.simulated_seats ? "Demo, updated" : "Updated"} ${timeAgo(s.last_updated, now)}`;
+export const seatUpdateText = (s, now) => `${s.simulated_seats ? "Live, updated" : "Updated"} ${timeAgo(s.last_updated, now)}`;
 
 // `s` must already have gone through withDefaults() so it has a photo.
 export function spaceCard(s, saved = false) {

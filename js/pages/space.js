@@ -3,7 +3,7 @@ import { mountHeader } from "../components/header.js";
 import { status, seatPlan, seatUpdateText, amenities } from "../components/spaceCard.js";
 import { getSavedIds, bindSave } from "../lib/saved.js";
 import { demoSeatSnapshot, withDefaults, openState, slotsFor, photo } from "../lib/spaces.js";
-import { slotCounts, createBooking, bookingCode, needsSetup, SETUP_NOTE, DEMO_NOTE } from "../lib/bookings.js";
+import { slotCounts, createBooking, bookingCode, needsSetup, SETUP_NOTE, LOCAL_BOOKING_NOTE } from "../lib/bookings.js";
 import { esc, toast } from "../lib/utils.js";
 
 const me = await mountHeader("home");
@@ -41,7 +41,7 @@ function renderSpace() {
         <figure class="detail-photo"><img src="${esc(photo(s.image_url, 1600))}" srcset="${esc(photo(s.image_url, 900))} 900w, ${esc(photo(s.image_url, 1600))} 1600w" sizes="(max-width: 900px) 100vw, 60vw" alt="${esc(s.name)}" width="1600" height="900"></figure>
         <p class="detail-desc">${esc(s.description)}</p>
         <div class="facts">
-          <section class="fact"><h2>${s.simulated_seats ? "Demo seats" : "Live seats"}</h2><p class="fact-big"><strong id="d-open">${s.open_seats}</strong> of <span id="d-total">${s.total_seats}</span> open</p><div id="d-plan">${seatPlan(s.is_active ? s.open_seats : 0, s.total_seats)}</div><p class="hint" id="d-updated">${seatUpdateText(s)}</p></section>
+          <section class="fact"><h2>${s.simulated_seats ? "Simulated seats" : "Live seats"}</h2><p class="fact-big"><strong id="d-open">${s.open_seats}</strong> of <span id="d-total">${s.total_seats}</span> open</p><div id="d-plan">${seatPlan(s.is_active ? s.open_seats : 0, s.total_seats)}</div><p class="hint" id="d-updated">${seatUpdateText(s)}</p></section>
           <section class="fact"><h2>Today's hours</h2><p class="fact-big"><strong>${s.open_time}</strong> to <strong>${s.close_time}</strong></p><p><span class="status ${hours.open ? "free" : "full"}">${hours.open ? "Open now" : "Closed now"}</span> <span class="hint">${hours.label}</span></p></section>
           <section class="fact"><h2>Noise</h2><p class="fact-big"><strong>${s.type === "quiet" ? "Silent" : "Talking is fine"}</strong></p><p class="hint">${s.type === "quiet" ? "Phones on silent, no calls." : "Good for project teams and revision groups."}</p></section>
         </div>
@@ -83,7 +83,7 @@ async function renderBooking() {
       return `<label class="${off ? "off" : ""}"><input type="radio" name="slot" value="${+x.start}"${off ? " disabled" : ""}${+x.start === +pick.slot ? " checked" : ""}><span><b>${hm(x.start)}</b>to ${hm(x.end)}<br>${x.past ? "Already started" : setup ? "Not bookable yet" : n <= 0 ? "Fully booked" : `${n} of ${s.total_seats} seats left`}</span></label>`;
     }).join("") || '<p class="muted">No slots fit inside today\'s opening hours.</p>'}</fieldset>
     ${setup ? `<div class="alert alert-error">${SETUP_NOTE}</div>` : ""}
-    ${res.demo ? `<p class="hint">${DEMO_NOTE}</p>` : ""}
+    ${res.demo ? `<p class="hint">${LOCAL_BOOKING_NOTE}</p>` : ""}
     <p class="policy">Check in at the desk within 15 minutes of your start time with your booking code, or the seat goes to walk-in students.</p>
     ${me
       ? `<button class="btn btn-primary btn-block" id="confirm" type="button"${pick.slot && !setup ? "" : " disabled"}>${pick.slot ? `Book ${dayLabel(pick.offset).toLowerCase()} at ${hm(new Date(pick.slot))}` : "Pick a time to book"}</button>`

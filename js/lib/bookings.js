@@ -6,7 +6,7 @@ export const needsSetup = (error) =>
   !!error && (error.code === "42P01" || error.code === "PGRST205" || error.code === "PGRST202" || /bookings|slot_counts|space_audit|does not exist|schema cache/i.test(error.message || ""));
 
 export const SETUP_NOTE = "Bookings are not switched on yet. An administrator needs to run supabase/05_bookings_and_staff.sql in Supabase.";
-export const DEMO_NOTE = "Demo mode: bookings are saved in this browser until the bookings database is switched on.";
+export const LOCAL_BOOKING_NOTE = "Bookings are saved in this browser until shared bookings are available.";
 
 // Short code shown on the booking pass and read out at the desk.
 export const bookingCode = (id) => "SP-" + String(id).replace(/-/g, "").slice(0, 6).toUpperCase();
