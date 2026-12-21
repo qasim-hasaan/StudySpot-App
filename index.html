@@ -17,7 +17,7 @@
     <section class="hero"><div class="container hero-grid">
       <div>
         <h1>Find a seat before you leave the lecture hall.</h1>
-        <p class="hero-lede">Live open-seat counts for every study space on campus, updated by the people who run them.</p>
+        <p class="hero-lede">See how many seats are open in each study space on campus.</p>
         <form class="search" id="search-form" role="search">
           <input id="q" type="search" placeholder="Search by name, type or building" aria-label="Search study spaces" autocomplete="off">
           <button class="btn btn-primary" type="submit">Search</button>
@@ -41,7 +41,7 @@
     </ol></div></section>
 
     <section class="section" id="spaces"><div class="container">
-      <div class="section-head"><div><h2>Study spaces</h2><p class="muted"><span id="result-count" aria-live="polite"></span> <button class="linkish" type="button" id="clear" hidden>Clear filters</button></p></div></div>
+      <div class="section-head"><div><h2>Study spaces</h2><p class="muted"><span id="result-count" aria-live="polite"></span> <button class="linkish" type="button" id="clear" hidden>Clear filters</button></p><p class="hint" id="demo-counts" hidden>Seat counts are simulated for this demo. Each space updates on its own schedule.</p></div></div>
       <form class="toolbar" id="filters" aria-label="Filter and sort study spaces">
         <fieldset class="seg"><legend class="sr-only">Type of space</legend>
           <label><input type="radio" name="type" value="all" checked><span>All</span></label><label><input type="radio" name="type" value="quiet"><span>Quiet</span></label><label><input type="radio" name="type" value="group"><span>Group</span></label>

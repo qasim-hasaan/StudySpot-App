@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filterSpaces, sortSpaces, bestBet, mapTiles, withDefaults, openState, slotsFor, photo, PHOTOS } from "./spaces.js";
+import { demoSeatSnapshot, filterSpaces, sortSpaces, bestBet, mapTiles, withDefaults, openState, slotsFor, photo, PHOTOS } from "./spaces.js";
+import { timeAgo } from "./utils.js";
 
 test("defaults fill fields from the 05 migration without overriding real values", () => {
   const d = withDefaults({ id: "x", type: "group" });
@@ -91,4 +92,51 @@ test("demo details fill seeded spaces until the database has a description", () 
   const migrated = withDefaults({ id: "x", type: "quiet", name: "Night Study Room", image_url: "mine.jpg", description: "Mine", open_time: "10:00" });
   assert.equal(migrated.image_url, "mine.jpg");
   assert.equal(migrated.open_time, "10:00");
+});
+
+test("demo seats change one space at a time and stay close to each space's baseline", () => {
+  const spaces = [
+    { id: "hall", name: "Main Library Silent Hall", open_seats: 24, total_seats: 60 },
+    { id: "reading", name: "Main Library Reading Room", open_seats: 12, total_seats: 40 },
+    { id: "cowork", name: "Student Centre Co-work Space", open_seats: 0, total_seats: 44 },
+    { id: "science", name: "Science Commons", open_seats: 2, total_seats: 2 },
+    { id: "arts", name: "Arts Quiet Corner", open_seats: 1, total_seats: 2 },
+  ];
+  const start = Date.UTC(2026, 11, 21);
+  const updated = new Set();
+  let previous = spaces.map((s) => demoSeatSnapshot(s, start - 1000));
+  for (let now = start; now < start + 8 * 48000; now += 1000) {
+    const next = spaces.map((s) => demoSeatSnapshot(s, now));
+    let updates = 0;
+    next.forEach((s, i) => {
+      assert.deepEqual(s, demoSeatSnapshot(spaces[i], now), "the same time gives the same room count");
+      assert.ok(now - Date.parse(s.last_updated) >= 0 && now - Date.parse(s.last_updated) < 52000);
+      assert.ok(s.open_seats >= 0 && s.open_seats <= s.total_seats);
+      assert.ok(Math.abs(s.open_seats - spaces[i].open_seats) <= 2);
+      if (s.last_updated === previous[i].last_updated) assert.equal(s.open_seats, previous[i].open_seats);
+      else {
+        updates++;
+        updated.add(s.id);
+        assert.equal(Math.abs(s.open_seats - previous[i].open_seats), 1);
+      }
+    });
+    assert.ok(updates <= 1, "the update windows never overlap");
+    previous = next;
+  }
+  assert.equal(updated.size, spaces.length);
+});
+
+test("staff-managed, closed, and unseeded spaces keep their recorded counts and timestamps", () => {
+  const room = { id: "hall", name: "Main Library Silent Hall", open_seats: 24, total_seats: 60, last_updated: "2026-11-07T00:00:00Z" };
+  for (const s of [{ ...room, description: null }, { ...room, is_active: false }, { ...room, name: "Other space" }]) {
+    assert.equal(demoSeatSnapshot(s), s);
+  }
+});
+
+test("seat freshness reports recent updates in seconds without hiding older timestamps", () => {
+  const now = Date.UTC(2026, 11, 21);
+  assert.equal(timeAgo(now - 9000, now), "just now");
+  assert.equal(timeAgo(now - 12000, now), "12s ago");
+  assert.equal(timeAgo(now - 62000, now), "1 min ago");
+  assert.equal(timeAgo(now - 45 * 86400000, now), "45 days ago");
 });

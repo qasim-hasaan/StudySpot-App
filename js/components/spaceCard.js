@@ -23,6 +23,8 @@ export function amenities(s) {
 
 export const detailsUrl = (s) => `/pages/space.html?id=${encodeURIComponent(s.id)}`;
 
+export const seatUpdateText = (s, now) => `${s.simulated_seats ? "Demo, updated" : "Updated"} ${timeAgo(s.last_updated, now)}`;
+
 // `s` must already have gone through withDefaults() so it has a photo.
 export function spaceCard(s, saved = false) {
   const st = status(s);
@@ -30,7 +32,7 @@ export function spaceCard(s, saved = false) {
     <a class="card-photo" href="${detailsUrl(s)}" tabindex="-1" aria-hidden="true"><img src="${esc(photo(s.image_url, 720))}" alt="" loading="lazy" width="720" height="405"><span class="status ${st.key}">${st.label}</span></a>
     <header><div><h3><a href="${detailsUrl(s)}">${esc(s.name)}</a></h3><p class="muted">${esc(s.location)}</p>${s.directions ? `<p class="card-dir hint" title="${esc(s.directions)}">${esc(s.directions)}</p>` : ""}</div><span class="badge ${s.type === "quiet" ? "" : "group"}">${s.type === "quiet" ? "Quiet" : "Group"}</span></header>
     ${seatPlan(s.is_active === false ? 0 : s.open_seats, s.total_seats)}
-    <div class="seats"><strong>${s.open_seats}</strong><span>of ${s.total_seats} seats open</span><span class="updated">Updated ${timeAgo(s.last_updated)}</span></div>
+    <div class="seats"><strong>${s.open_seats}</strong><span>of ${s.total_seats} seats open</span><span class="updated${s.simulated_seats ? " live" : ""}">${s.simulated_seats ? '<i aria-hidden="true"></i>' : ""}<span data-seat-update>${seatUpdateText(s)}</span></span></div>
     <div class="chips">${amenities(s).map((a) => `<span>${a}</span>`).join("") || "<span>No extras listed</span>"}</div>
     <div class="card-foot">
       <button class="save-btn${saved ? " on" : ""}" type="button" data-id="${s.id}" aria-pressed="${saved}">${saved ? "Saved" : "Save"}</button>

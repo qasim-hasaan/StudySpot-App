@@ -1,10 +1,10 @@
 import { sb, configured } from "../lib/supabase.js";
 import { mountHeader } from "../components/header.js";
-import { status, seatPlan, amenities } from "../components/spaceCard.js";
+import { status, seatPlan, seatUpdateText, amenities } from "../components/spaceCard.js";
 import { getSavedIds, bindSave } from "../lib/saved.js";
-import { withDefaults, openState, slotsFor, photo } from "../lib/spaces.js";
+import { demoSeatSnapshot, withDefaults, openState, slotsFor, photo } from "../lib/spaces.js";
 import { slotCounts, createBooking, bookingCode, needsSetup, SETUP_NOTE, DEMO_NOTE } from "../lib/bookings.js";
-import { esc, timeAgo, toast } from "../lib/utils.js";
+import { esc, toast } from "../lib/utils.js";
 
 const me = await mountHeader("home");
 const root = document.getElementById("detail");
@@ -41,7 +41,7 @@ function renderSpace() {
         <figure class="detail-photo"><img src="${esc(photo(s.image_url, 1600))}" srcset="${esc(photo(s.image_url, 900))} 900w, ${esc(photo(s.image_url, 1600))} 1600w" sizes="(max-width: 900px) 100vw, 60vw" alt="${esc(s.name)}" width="1600" height="900"></figure>
         <p class="detail-desc">${esc(s.description)}</p>
         <div class="facts">
-          <section class="fact"><h2>Live seats</h2><p class="fact-big"><strong id="d-open">${s.open_seats}</strong> of ${s.total_seats} open</p><div id="d-plan">${seatPlan(s.is_active ? s.open_seats : 0, s.total_seats)}</div><p class="hint" id="d-updated">Updated ${timeAgo(s.last_updated)}</p></section>
+          <section class="fact"><h2>${s.simulated_seats ? "Demo seats" : "Live seats"}</h2><p class="fact-big"><strong id="d-open">${s.open_seats}</strong> of <span id="d-total">${s.total_seats}</span> open</p><div id="d-plan">${seatPlan(s.is_active ? s.open_seats : 0, s.total_seats)}</div><p class="hint" id="d-updated">${seatUpdateText(s)}</p></section>
           <section class="fact"><h2>Today's hours</h2><p class="fact-big"><strong>${s.open_time}</strong> to <strong>${s.close_time}</strong></p><p><span class="status ${hours.open ? "free" : "full"}">${hours.open ? "Open now" : "Closed now"}</span> <span class="hint">${hours.label}</span></p></section>
           <section class="fact"><h2>Noise</h2><p class="fact-big"><strong>${s.type === "quiet" ? "Silent" : "Talking is fine"}</strong></p><p class="hint">${s.type === "quiet" ? "Phones on silent, no calls." : "Good for project teams and revision groups."}</p></section>
         </div>
@@ -123,13 +123,28 @@ function bindBooking() {
   });
 }
 
+function updateSeats() {
+  document.getElementById("d-open").textContent = s.open_seats;
+  document.getElementById("d-total").textContent = s.total_seats;
+  document.getElementById("d-plan").innerHTML = seatPlan(s.is_active ? s.open_seats : 0, s.total_seats);
+  const st = status(s), el = document.getElementById("d-status");
+  el.className = `status ${st.key}`;
+  el.textContent = st.label;
+}
+
+function updateSeatTime() {
+  const label = document.getElementById("d-updated"), text = seatUpdateText(s);
+  if (label.textContent !== text) label.textContent = text;
+}
+
 if (!configured) notFound("Connect Supabase to see this space", "Add your project URL and key in js/config.js, then reload.");
 else if (!id) notFound("No study space picked", "Choose a space from the list to see its details and book a seat.");
 else {
   const { data, error } = await sb.from("study_spaces").select("*").eq("id", id).maybeSingle();
   if (error || !data) notFound("This study space was not found", "It may have been removed. Pick another space from the list.");
   else {
-    s = withDefaults(data);
+    let source = data;
+    s = withDefaults(demoSeatSnapshot(source));
     renderSpace();
     const saved = me ? await getSavedIds() : new Set();
     const sv = document.querySelector("#actions .save-btn");
@@ -137,16 +152,24 @@ else {
     bindSave(document.getElementById("actions"), me, saved);
     bindBooking();
     renderBooking();
+    setInterval(() => {
+      if (s.simulated_seats) {
+        const next = demoSeatSnapshot(source);
+        const changed = next.open_seats !== s.open_seats;
+        s = withDefaults(next);
+        if (changed) updateSeats();
+      }
+      updateSeatTime();
+    }, 1000);
     // Keep the live seat count current while the page is open.
     sb.channel(`space-${s.id}`).on("postgres_changes", { event: "UPDATE", schema: "public", table: "study_spaces", filter: `id=eq.${s.id}` }, ({ new: row }) => {
       const wasActive = s.is_active;
-      s = withDefaults(row);
-      if (wasActive !== s.is_active) { renderSpace(); bindSave(document.getElementById("actions"), me, saved); renderBooking(); return; }
-      document.getElementById("d-open").textContent = s.open_seats;
-      document.getElementById("d-plan").innerHTML = seatPlan(s.open_seats, s.total_seats);
-      document.getElementById("d-updated").textContent = "Updated just now";
-      const st = status(s), el = document.getElementById("d-status");
-      el.className = `status ${st.key} bump`; el.textContent = st.label;
+      const wasSimulated = s.simulated_seats;
+      source = row;
+      s = withDefaults(demoSeatSnapshot(source));
+      if (wasActive !== s.is_active || wasSimulated !== s.simulated_seats) { renderSpace(); bindSave(document.getElementById("actions"), me, saved); renderBooking(); return; }
+      updateSeats();
+      updateSeatTime();
     }).subscribe();
   }
 }

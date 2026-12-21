@@ -26,6 +26,38 @@ const DEMO = {
   "Science Commons": [PHOTOS.group[3], "08:00", "22:00", true, true, "Round tables by a glass wall overlooking the trees. Popular with lab groups writing up reports.", "Science Building, Level 3. Lift from the atrium, then follow signs for the Commons past the chemistry labs."],
 };
 
+const demoSlots = Object.keys(DEMO);
+const slotMs = 6000;
+const cycleMs = slotMs * demoSlots.length;
+
+function seatNoise(seed, cycle) {
+  const value = Math.imul(seed ^ cycle, 0x45d9f3b);
+  return (value ^ (value >>> 16)) >>> 0;
+}
+
+// Each seeded room has its own time window and bounded seat pattern. Using wall-clock
+// time keeps the map and the detail page in agreement across reloads and tabs.
+export function demoSeatSnapshot(s, now = Date.now()) {
+  if (Object.hasOwn(s, "description") || s.is_active === false || s.total_seats < 1) return s;
+  const slot = demoSlots.indexOf(s.name);
+  if (slot < 0) return s;
+
+  const seed = hash(s.id);
+  const offset = (cycle) => slot * slotMs + (seatNoise(seed, cycle) % 4) * 1000;
+  let cycle = Math.floor(now / cycleMs);
+  if (cycle * cycleMs + offset(cycle) > now) cycle--;
+  const timestamp = cycle * cycleMs + offset(cycle);
+
+  // Walk up to two seats away from the baseline, then back before changing direction.
+  const step = ((cycle % 4) + 4) % 4;
+  const up = s.total_seats - s.open_seats;
+  const down = s.open_seats;
+  const peak = Math.min(2, Math.max(up, down));
+  const direction = down < peak || (up >= peak && seatNoise(seed, Math.floor(cycle / 4)) % 2 === 0) ? 1 : -1;
+  const delta = peak === 1 ? step % 2 : Math.min(step, 4 - step);
+  return { ...s, open_seats: s.open_seats + direction * delta, last_updated: new Date(timestamp).toISOString(), simulated_seats: true };
+}
+
 // Fills in fields added by supabase/05_bookings_and_staff.sql, so pages work before it is run.
 export function withDefaults(s) {
   const pool = PHOTOS[s.type] || PHOTOS.quiet;

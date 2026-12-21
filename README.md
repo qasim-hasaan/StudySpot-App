@@ -133,7 +133,7 @@ Working prototype, built against user stories on a Trello board (US-01 accounts,
 
 - **The live site is in demo mode.** The bookings SQL (step 5) has not been run on its database, so bookings made there are saved in that browser only and slot availability is simulated.
 - The campuses, spaces, hours and staff activity are made up for the demo; no institution is involved.
-- Seat counts are entered by staff, not measured by sensors.
+- The demo simulates small, staggered seat-count changes for seeded spaces. After the bookings and staff migration, the site displays the counts and update times recorded by staff.
 - Email confirmation is turned off to keep sign-up quick for the demo.
 
 ## Credits
