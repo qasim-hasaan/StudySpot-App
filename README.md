@@ -94,7 +94,7 @@ Needs Node 22 or later.
 ```bash
 npm install
 npm run dev      # Vite dev server; open the printed address
-npm test         # 11 tests for the filter, sort, slot and booking helpers
+npm test         # 14 tests for the filter, sort, slot, booking and seat-update helpers
 npm run build    # production build into dist/
 npm run preview  # serve the build
 ```
